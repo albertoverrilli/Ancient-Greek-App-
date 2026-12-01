@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { enableSpeech, scorePronunciation, useAsrStatus } from '../lib/asr'
+import { enableSpeech, scorePronunciation, shouldAutoLoad, speechCrashedLastTime, useAsrStatus } from '../lib/asr'
 import { pronounce } from '../lib/erasmian'
 import { Recorder, type Recording } from '../lib/recorder'
 import type { WordScore } from '../lib/scoring'
@@ -32,6 +32,10 @@ function SpeakPanelInner({ text, onResult }: { text: string; onResult?: (passed:
   useEffect(() => {
     const r = recorder.current
     return () => r.cancel()
+  }, [])
+  useEffect(() => {
+    // the Android app loads the model when it is first needed rather than at start-up
+    if (shouldAutoLoad()) enableSpeech()
   }, [])
 
   const report = (passed: boolean, s?: number) => {
@@ -132,12 +136,19 @@ function SpeakPanelInner({ text, onResult }: { text: string; onResult?: (passed:
 
       {asr.state === 'off' && (
         <div className="speech-offer">
-          <p>
-            <strong>Automatic feedback is off.</strong> Turn it on to have each sound checked. The speech model is a one-time
-            download of about {MODEL.approxMB} MB and runs privately on this device.
-          </p>
+          {speechCrashedLastTime ? (
+            <p>
+              <strong>The speech model did not finish loading last time.</strong> The app may have run short of memory. You can try
+              again, or keep practising with the self-check below.
+            </p>
+          ) : (
+            <p>
+              <strong>Automatic feedback is off.</strong> Turn it on to have each sound checked. The speech model is a one-time
+              download of about {MODEL.approxMB} MB and runs privately on this device.
+            </p>
+          )}
           <button className="secondary" onClick={enableSpeech}>
-            Turn on speech feedback
+            {speechCrashedLastTime ? 'Try loading it again' : 'Turn on speech feedback'}
           </button>
         </div>
       )}

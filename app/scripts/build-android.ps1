@@ -2,7 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File app\scripts\build-android.ps1
 # Expects the JDK and Android SDK in C:\Users\<you>\Android (see README), or
 # JAVA_HOME / ANDROID_HOME already set.
-$ErrorActionPreference = 'Stop'
+# each step's exit code is checked below; 'Stop' would also abort on harmless warnings tools print to stderr
+$ErrorActionPreference = 'Continue'
 $app = Split-Path -Parent $PSScriptRoot
 $tools = Join-Path $env:USERPROFILE 'Android'
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = Join-Path $tools 'jdk-21' }

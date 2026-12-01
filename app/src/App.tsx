@@ -5,7 +5,7 @@ import { Words } from './screens/Words'
 import { About } from './screens/About'
 import { Account } from './screens/Account'
 import { startAccountSync, useAccount } from './lib/account'
-import { enableSpeech, speechWanted } from './lib/asr'
+import { enableSpeech, isNativeApp, shouldAutoLoad } from './lib/asr'
 import { useProgress } from './lib/progress'
 
 type Tab = 'learn' | 'practice' | 'words' | 'about' | 'account'
@@ -30,7 +30,8 @@ export default function App() {
 
   useEffect(() => {
     // re-load the speech model in the background if the learner turned it on before
-    if (speechWanted()) enableSpeech()
+    // (in the Android app it loads when first needed, so start-up stays light)
+    if (!isNativeApp && shouldAutoLoad()) enableSpeech()
     startAccountSync()
     // links such as <a href="#account"> switch tabs
     const onHash = () => setTab(tabFromHash())

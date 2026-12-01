@@ -16,34 +16,42 @@ let processor: Processor | null = null
 let model: PreTrainedModel | null = null
 let loading: Promise<void> | null = null
 
-type In = { type: 'load' } | { type: 'score'; id: number; samples: Float32Array; text: string }
+type In = { type: 'load'; gpu: boolean } | { type: 'score'; id: number; samples: Float32Array; text: string; gpu: boolean }
 
 const post = (m: unknown) => (self as unknown as Worker).postMessage(m)
 
-async function load() {
+/** gpu: whether WebGPU may be tried (never inside the Android app). */
+async function load(gpu: boolean) {
   if (model) return
   if (!loading) {
     loading = (async () => {
       const progress: Record<string, { loaded: number; total: number }> = {}
+      let lastPost = 0
       const cb = (p: { status: string; file?: string; loaded?: number; total?: number }) => {
         if (p.status === 'progress' && p.file) {
           progress[p.file] = { loaded: p.loaded ?? 0, total: p.total ?? 0 }
           const loaded = Object.values(progress).reduce((a, b) => a + b.loaded, 0)
           const total = Object.values(progress).reduce((a, b) => a + b.total, 0)
+          // the download arrives in thousands of small chunks; update the screen ~10 times a second
+          const now = performance.now()
+          if (now - lastPost < 100 && loaded < total) return
+          lastPost = now
           post({ type: 'progress', loaded, total })
         }
       }
       processor = await AutoProcessor.from_pretrained(MODEL.id, { progress_callback: cb })
-      const hasGpu = 'gpu' in navigator && !!(await (navigator as Navigator & { gpu: { requestAdapter(): Promise<unknown> } }).gpu.requestAdapter().catch(() => null))
+      const hasGpu =
+        gpu &&
+        'gpu' in navigator &&
+        !!(await (navigator as Navigator & { gpu: { requestAdapter(): Promise<unknown> } }).gpu.requestAdapter().catch(() => null))
+      // On the CPU, skip ONNX Runtime's memory arena and pre-planned buffers: a little slower
+      // to start, but a much lower memory peak, which matters on phones.
+      const onCpu = { dtype: MODEL.dtype, device: 'wasm' as const, progress_callback: cb, session_options: { enableCpuMemArena: false, enableMemPattern: false } }
       try {
-        model = await AutoModelForCTC.from_pretrained(MODEL.id, {
-          dtype: MODEL.dtype,
-          device: hasGpu ? 'webgpu' : 'wasm',
-          progress_callback: cb,
-        })
+        model = await AutoModelForCTC.from_pretrained(MODEL.id, hasGpu ? { dtype: MODEL.dtype, device: 'webgpu', progress_callback: cb } : onCpu)
       } catch (e) {
         if (!hasGpu) throw e
-        model = await AutoModelForCTC.from_pretrained(MODEL.id, { dtype: MODEL.dtype, device: 'wasm', progress_callback: cb })
+        model = await AutoModelForCTC.from_pretrained(MODEL.id, onCpu)
       }
       // warm up so the first real attempt is fast
       await model(await processor(new Float32Array(16000)))
@@ -56,10 +64,10 @@ self.onmessage = async (e: MessageEvent<In>) => {
   const msg = e.data
   try {
     if (msg.type === 'load') {
-      await load()
+      await load(msg.gpu)
       post({ type: 'ready' })
     } else if (msg.type === 'score') {
-      await load()
+      await load(msg.gpu)
       const inputs = await processor!(msg.samples)
       const { logits } = await model!(inputs)
       const [, T, V] = logits.dims as number[]
