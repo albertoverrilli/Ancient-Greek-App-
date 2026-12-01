@@ -134,8 +134,9 @@ function StepView({ step, onAnswer, onSpeak }: { step: Step; onAnswer: (c: boole
       return (
         <>
           <h3>What does this mean?</h3>
-          <div className="prompt greek">
-            {step.prompt} <PlayButton text={step.prompt} />
+          <div className="prompt greek word-row">
+            <span>{step.prompt}</span>
+            <PlayButton text={step.prompt} />
           </div>
           <Choices options={step.options} answer={step.answer} onAnswer={onAnswer} />
         </>
@@ -190,8 +191,10 @@ function IntroItem({ item }: { item: LessonItem }) {
       <div className="examples">
         {item.examples.map((w) => (
           <div key={w} className="example">
-            <span className="greek">{w}</span>
-            <PlayButton text={w} />
+            <div className="word-row">
+              <span className="greek">{w}</span>
+              <PlayButton text={w} />
+            </div>
             <PronHint text={w} />
           </div>
         ))}

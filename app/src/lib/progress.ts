@@ -17,10 +17,11 @@ export interface Progress {
   cards: Record<string, CardState> // keyed by Greek word
   streakDay: string
   streak: number
+  skipped: string[] // lesson ids unlocked early by choice
 }
 
 const KEY = 'grc.progress.v1'
-const empty: Progress = { lessonsDone: {}, xp: 0, cards: {}, streakDay: '', streak: 0 }
+const empty: Progress = { lessonsDone: {}, xp: 0, cards: {}, streakDay: '', streak: 0, skipped: [] }
 
 let state: Progress = load()
 const listeners = new Set<() => void>()
@@ -78,7 +79,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   const sb = b.streakDay ?? ''
   const streak =
     sa === sb ? { streakDay: sa, streak: Math.max(a.streak, b.streak) } : sa > sb ? { streakDay: sa, streak: a.streak } : { streakDay: sb, streak: b.streak }
-  return { lessonsDone, cards, xp: Math.max(a.xp ?? 0, b.xp ?? 0), ...streak }
+  const skipped = [...new Set([...(a.skipped ?? []), ...(b.skipped ?? [])])]
+  return { lessonsDone, cards, xp: Math.max(a.xp ?? 0, b.xp ?? 0), ...streak, skipped }
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -93,6 +95,11 @@ function bumpStreak(p: Progress): Progress {
 export function finishLesson(id: string, pct: number, xp: number) {
   const p = bumpStreak(state)
   save({ ...p, xp: p.xp + xp, lessonsDone: { ...p.lessonsDone, [id]: Math.max(pct, p.lessonsDone[id] ?? 0) } })
+}
+
+/** Unlock a lesson without finishing the one before it. */
+export function unlockLesson(id: string) {
+  if (!state.skipped.includes(id)) save({ ...state, skipped: [...state.skipped, id] })
 }
 
 /** Days until next review for each Leitner box. */

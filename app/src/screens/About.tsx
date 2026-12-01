@@ -3,6 +3,7 @@ import { enableSpeech, useAsrStatus } from '../lib/asr'
 import { MODEL } from '../lib/modelConfig'
 import { resetProgress, useProgress } from '../lib/progress'
 import { useAccount } from '../lib/account'
+import { setTheme, useTheme, type Scheme, type Style } from '../lib/theme'
 import { ModelProgress } from '../components/SpeakPanel'
 import { STYLE_LABEL, type HumanClip } from '../lib/audio'
 
@@ -10,6 +11,7 @@ export function About() {
   const asr = useAsrStatus()
   const p = useProgress()
   const acct = useAccount()
+  const theme = useTheme()
   const clips = humanAudio as HumanClip[]
   return (
     <div className="about">
@@ -30,6 +32,41 @@ export function About() {
         >
           Reset progress
         </button>
+      </section>
+
+      <section>
+        <h2>Appearance</h2>
+        <div className="setting">
+          <span>Style</span>
+          <div className="seg">
+            {(
+              [
+                ['classic', 'Classic'],
+                ['mono', 'Black & white'],
+              ] as [Style, string][]
+            ).map(([v, label]) => (
+              <button key={v} className={theme.style === v ? 'on' : ''} onClick={() => setTheme({ style: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="setting">
+          <span>Light or dark</span>
+          <div className="seg">
+            {(
+              [
+                ['auto', 'Auto'],
+                ['light', 'Light'],
+                ['dark', 'Dark'],
+              ] as [Scheme, string][]
+            ).map(([v, label]) => (
+              <button key={v} className={theme.scheme === v ? 'on' : ''} onClick={() => setTheme({ scheme: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section>
