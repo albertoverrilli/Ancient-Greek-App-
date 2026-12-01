@@ -1,0 +1,72 @@
+# Φωνή: Ancient Greek pronunciation for readers of philosophy
+
+A Duolingo-style app for learning to **pronounce** (Erasmian) the Greek you meet in
+Heidegger and ancient philosophy, with on-device speech feedback.
+
+- **Learn**: alphabet → diphthongs → breathings/accents → prefixes and endings.
+- **Practice**: spaced review of 201 philosophical terms (124 used by Heidegger),
+  with meaning quizzes (translation / Heidegger's rendering / definition),
+  "how is this pronounced?" questions and read-aloud scoring.
+- **Words**: searchable glossary (Greek, English or transliteration such as
+  `aletheia`), 20 famous fragments/phrases, 22 names.
+
+It is a web app (PWA) that installs on Android from Chrome, and the same code is
+wrapped as a native Android app with Capacitor (`app/android`).
+
+## Run it
+
+```powershell
+cd app
+npm install
+npm run dev        # http://localhost:5173
+npm test           # converter + scoring unit tests
+npm run build      # static site in app/dist (deploy anywhere, works in a sub-folder)
+```
+
+Microphone access needs a secure context: `localhost` on the same machine, or
+HTTPS when hosted. To try it on a phone, deploy `app/dist` to any static HTTPS
+host (GitHub Pages, Netlify, Cloudflare Pages), open it in Chrome and choose
+**Install app**.
+
+### Android app (Capacitor)
+
+Needs Android Studio (which brings the SDK and Java):
+
+```powershell
+cd app
+npm run android:sync   # build web app + copy into android/
+npm run android:open   # open in Android Studio, then Run
+```
+
+## How the pieces fit
+
+| Piece | File | Notes |
+|---|---|---|
+| Greek → Erasmian IPA | `app/src/lib/erasmian.ts` | Rule-based: diphthongs, breathings, iota subscript, γ-nasal, syllables, stress from the accent. Each sound also lists accepted Erasmian variants (ζ = dz/zd/z, χ = x/kʰ …). |
+| Reference audio | `tools/generate_tts.py` → `app/public/audio/tts/` | eSpeak NG's Ancient Greek voice, which already follows Erasmian-style rules. Iota subscript is stripped so it stays silent. |
+| Human recordings | `tools/fetch_commons.py` → `app/public/audio/human/` | All open-licensed single-word Ancient Greek clips on Wikimedia Commons / Lingua Libre (CC BY-SA / CC0), with credits in the app. Few exist, and none are labelled Erasmian, so each one shows its style. |
+| Speech scoring | `app/src/lib/scoring.ts`, `asr.worker.ts` | wav2vec2 XLSR-53 phoneme recognizer (ONNX, q4, ~241 MB, downloaded once, runs on-device via transformers.js). Scored by **forced alignment + Goodness of Pronunciation**, not by free transcription. |
+| Calibration | `app/scripts/calibrate.ts` | Scores every human clip against its own word and all others. On all 39 Commons clips: correct word ranked 1st in 32/39 (2nd in the rest), AUC 0.983. |
+| Content | `app/src/data/lessons.ts`, `vocab.ts` | Add words here; then re-run the audio generation below. |
+| Progress | `app/src/lib/progress.ts` | localStorage; Leitner-box spaced repetition. |
+
+### After editing words or lessons
+
+```powershell
+cd app
+npx tsx scripts/export-texts.ts
+cd ..\tools
+..\.venv-tools\Scripts\python generate_tts.py texts.json ..\app\public\audio\tts ..\app\src\data\ttsAudio.json
+```
+
+(`.venv-tools` holds the Python helpers: `python -m venv .venv-tools` then
+`.venv-tools\Scripts\pip install espeakng-loader pillow`.)
+
+## Known limits
+
+- Automatic scoring is a practice aid. It catches wrong consonants and vowel
+  qualities well, is weaker on vowel length (ε/η, ο/ω), and ignores pitch accent.
+- The calibration set is small and all reconstructed-Attic. Recalibrate
+  (`npm run calibrate`) as more recordings arrive, ideally your own Erasmian
+  recordings checked by ear.
+- eSpeak's voice is robotic; human clips cover only 38 words (39 clips).

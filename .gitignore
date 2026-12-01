@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.venv-tools/
+tools/.hf-cache/
+tools/spike/
+tools/calib/
+tools/*.log
+app/android/app/build/
+app/android/.gradle/
+.claude/settings.local.json
+.env

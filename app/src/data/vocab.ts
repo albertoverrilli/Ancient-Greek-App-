@@ -1,0 +1,303 @@
+/**
+ * Philosophical vocabulary, weighted toward Heidegger's Greek.
+ *
+ *  g    Greek (polytonic, lemma form as it usually appears in the literature)
+ *  en   English meanings, most common first; up to 3 comma-separated senses
+ *       chosen to show the word's range (ψυχή: soul, life, breath)
+ *  h    Heidegger's characteristic rendering, where it differs notably
+ *  def  one-line explanation (used as the "definition" quiz option)
+ *  tags who uses it: heidegger, presocratic, plato, aristotle, stoic,
+ *       epicurean, plotinus, sceptic, general
+ *  tier 1 = core (learn first), 2 = common, 3 = specialist
+ */
+export type Tag =
+  | 'heidegger'
+  | 'presocratic'
+  | 'plato'
+  | 'aristotle'
+  | 'stoic'
+  | 'epicurean'
+  | 'plotinus'
+  | 'sceptic'
+  | 'general'
+
+export interface VocabEntry {
+  g: string
+  en: string
+  h?: string
+  def: string
+  tags: Tag[]
+  tier: 1 | 2 | 3
+}
+
+export interface Phrase {
+  g: string
+  en: string
+  source: string
+  note?: string
+}
+
+export const VOCAB: VocabEntry[] = [
+  // ---------- tier 1: the words you will meet on nearly every page of Heidegger ----------
+  { g: 'ἀλήθεια', en: 'truth, reality, truthfulness', h: 'unconcealment (Unverborgenheit)', def: 'Truth; read by Heidegger as a-lētheia, the coming out of concealment.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 1 },
+  { g: 'λήθη', en: 'forgetting, oblivion', h: 'concealment (Verborgenheit)', def: 'Forgetfulness; for Heidegger the concealment that ἀλήθεια wrests things from.', tags: ['heidegger', 'plato'], tier: 1 },
+  { g: 'φύσις', en: 'nature, growth, natural form', h: 'emerging, self-opening presencing (Aufgehen)', def: 'Nature; for Heidegger the sway of what emerges from itself and abides.', tags: ['heidegger', 'presocratic', 'aristotle'], tier: 1 },
+  { g: 'λόγος', en: 'word, reason, account', h: 'gathering; letting-be-seen', def: 'Speech, reason, account, ratio; Heidegger hears in it a gathering that lets things show.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle', 'stoic'], tier: 1 },
+  { g: 'λέγειν', en: 'to say, to gather, to count', h: 'to gather, to lay out', def: 'To speak or tell; originally to pick out and lay together.', tags: ['heidegger', 'presocratic'], tier: 1 },
+  { g: 'οὐσία', en: 'substance, being', h: 'presence, beingness (Anwesenheit)', def: 'Substance or essence (lit. "being-ness"; also property, estate).', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'παρουσία', en: 'presence, arrival', h: 'presence (Anwesenheit)', def: 'Being present, arrival; the presence of a form in a thing.', tags: ['heidegger', 'plato'], tier: 1 },
+  { g: 'εἶναι', en: 'to be, to exist', def: 'The infinitive "to be"; the verb behind the question of Being.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ὄν', en: 'being, that which is', def: 'Present participle of εἶναι: a being; τὸ ὄν, what is.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'τὰ ὄντα', en: 'beings, the things that are', def: 'Plural of ὄν: beings as a whole.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ἐόν', en: 'being (epic/Ionic form)', def: "Parmenides' form of ὄν.", tags: ['heidegger', 'presocratic'], tier: 1 },
+  { g: 'ἐνέργεια', en: 'actuality, activity, operation', h: 'being-at-work (Im-Werk-stehen)', def: 'Being-at-work; the actual exercise of a capacity.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'δύναμις', en: 'potentiality, power, capacity', def: 'Capacity or potency to change or be changed.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'ἐντελέχεια', en: 'entelechy, full actuality', h: 'having-itself-in-its-end', def: 'The condition of having reached its end or completion.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'τέχνη', en: 'art, craft, skill', h: 'a knowing that brings forth', def: 'Craft-knowledge; knowing how to bring something into being.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ποίησις', en: 'making, production, poetry', h: 'bringing-forth (Her-vor-bringen)', def: 'Making or producing; also poetry.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ἐπιστήμη', en: 'knowledge, science, skill', def: 'Scientific or demonstrative knowledge of what cannot be otherwise.', tags: ['heidegger', 'plato', 'aristotle', 'stoic'], tier: 1 },
+  { g: 'φρόνησις', en: 'practical wisdom, prudence, thought', def: 'Wise judgment about how to act well in particular situations.', tags: ['heidegger', 'aristotle', 'plato'], tier: 1 },
+  { g: 'σοφία', en: 'wisdom, skill, cleverness', def: 'Wisdom; for Aristotle, knowledge of the highest causes.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'νοῦς', en: 'mind, intellect, sense', def: 'Intellect; the faculty that grasps first principles directly.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle', 'plotinus'], tier: 1 },
+  { g: 'νοεῖν', en: 'to think, to perceive, to intend', h: 'apprehending (Vernehmen)', def: 'To perceive with the mind, to take in.', tags: ['heidegger', 'presocratic', 'plato'], tier: 1 },
+  { g: 'ψυχή', en: 'soul, life, breath', def: 'Soul; the principle of life in a living thing.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ἰδέα', en: 'form, idea, look', h: 'the look, outward aspect (Aussehen)', def: 'Look or form; in Plato the intelligible Form of a thing.', tags: ['heidegger', 'plato'], tier: 1 },
+  { g: 'εἶδος', en: 'form, kind, look', h: 'the look (Aussehen)', def: 'Visible shape, form; in Aristotle also species.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'ὑποκείμενον', en: 'substrate, subject, what underlies', h: 'what lies before / underlies', def: 'That which underlies; the subject of predication.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'φαινόμενον', en: 'phenomenon, appearance, what is visible', h: 'that which shows itself in itself', def: 'What appears or shows itself.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'φαίνεσθαι', en: 'to appear, to show itself', def: 'Middle voice of φαίνω: to come to light.', tags: ['heidegger'], tier: 1 },
+  { g: 'ἀρχή', en: 'beginning, principle, rule', h: 'origin that governs', def: 'Origin, first principle; also rule or office.', tags: ['heidegger', 'presocratic', 'aristotle'], tier: 1 },
+  { g: 'τέλος', en: 'end, goal, completion', def: 'End in the sense of completion or purpose, not mere stopping.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'χρόνος', en: 'time, duration, period', def: 'Time, duration.', tags: ['heidegger', 'aristotle', 'plato'], tier: 1 },
+  { g: 'καιρός', en: 'right moment, opportunity, due measure', h: 'the moment of vision (Augenblick)', def: 'The opportune, decisive moment.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'πόλεμος', en: 'war, battle, strife', h: 'confrontation (Auseinandersetzung)', def: 'War; in Heraclitus the strife that brings things into being.', tags: ['heidegger', 'presocratic'], tier: 1 },
+  { g: 'κόσμος', en: 'order, world, ornament', def: 'Ordered arrangement; the world as an ordered whole.', tags: ['heidegger', 'presocratic', 'plato'], tier: 1 },
+  { g: 'δόξα', en: 'opinion, seeming', h: 'view, appearance (Ansehen)', def: 'Opinion or belief; also reputation, glory.', tags: ['heidegger', 'presocratic', 'plato'], tier: 1 },
+  { g: 'ἦθος', en: 'character, custom, haunt', h: 'abode, dwelling place (Aufenthalt)', def: 'Accustomed place; character.', tags: ['heidegger', 'presocratic', 'aristotle'], tier: 1 },
+  { g: 'πόλις', en: 'city-state, city, citizen body', h: 'the site of history (Stätte)', def: 'City-state, political community.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'δεινόν', en: 'terrible, wondrous, clever', h: 'the uncanny (das Unheimliche)', def: 'Terrible, awe-inspiring, clever; key word of the Antigone ode.', tags: ['heidegger'], tier: 1 },
+  { g: 'ἄνθρωπος', en: 'human being', def: 'Human being.', tags: ['general'], tier: 1 },
+  { g: 'θεός', en: 'god', def: 'God, a god.', tags: ['general'], tier: 1 },
+  { g: 'ἀληθεύειν', en: 'to speak truly, to be right', h: 'disclosing, uncovering', def: 'To speak or be in the truth; to disclose.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'ψεῦδος', en: 'falsehood, lie, error', h: 'distortion, covering-up', def: 'Lie, falsehood, error.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'θεωρία', en: 'contemplation, viewing, theory', def: 'Looking at, beholding; the contemplative life.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'πρᾶξις', en: 'action, practice, doing', def: 'Action done for its own sake.', tags: ['heidegger', 'aristotle'], tier: 1 },
+  { g: 'πράγματα', en: 'things, affairs', h: 'things we deal with in concern', def: 'Matters at hand; what one has to do with.', tags: ['heidegger'], tier: 1 },
+  { g: 'αἰτία', en: 'cause, reason, blame', h: 'that to which something is indebted', def: 'Cause, reason; that which is responsible.', tags: ['heidegger', 'plato', 'aristotle'], tier: 1 },
+  { g: 'κίνησις', en: 'motion, change', h: 'movedness (Bewegtheit)', def: 'Motion or change of any kind.', tags: ['heidegger', 'aristotle'], tier: 1 },
+
+  // ---------- tier 2: Heidegger, continued ----------
+  { g: 'ἀπόφανσις', en: 'assertion, declaration', h: 'pointing out, letting be seen', def: 'A statement that shows something as something.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἀποφαίνεσθαι', en: 'to make known', h: 'to let be seen from itself', def: 'To show forth, declare.', tags: ['heidegger'], tier: 2 },
+  { g: 'ἑρμηνεία', en: 'interpretation, expression', def: 'Interpretation; title of Aristotle\'s "On Interpretation".', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἑρμηνεύειν', en: 'to interpret', def: 'To interpret, translate, explain.', tags: ['heidegger'], tier: 2 },
+  { g: 'κατηγορία', en: 'category, predication', h: 'addressing (orig. accusing)', def: 'Predicate, category; in the law-court, accusation.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἀπουσία', en: 'absence', def: 'Being away, absence.', tags: ['heidegger'], tier: 2 },
+  { g: 'ὀρθότης', en: 'correctness, rightness, straightness', def: 'Correctness; truth as correctness of seeing or stating.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'ὁμοίωσις', en: 'likeness, correspondence', def: 'Becoming like; truth as agreement of thought and thing.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'παιδεία', en: 'education, formation', def: 'Upbringing, education, culture.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'σπήλαιον', en: 'cave', def: 'Cave; the setting of Plato\'s allegory.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'δίκη', en: 'justice, custom, lawsuit', h: 'jointure, fittingness (Fug)', def: 'Justice, right, the way of things.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'ἀδικία', en: 'injustice, wrongdoing', h: 'disjointure (Un-fug)', def: 'Injustice, wrongdoing.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'τὸ χρεών', en: 'necessity, what must be', h: 'usage (der Brauch)', def: 'What is needful; a key word of the Anaximander fragment.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'μοῖρα', en: 'fate, share, death', def: 'One\'s share or lot; destiny.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἀνάγκη', en: 'necessity, force, distress', def: 'Necessity, constraint.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 2 },
+  { g: 'θαυμάζειν', en: 'to wonder', def: 'To marvel; for Plato and Aristotle the beginning of philosophy.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'πάθος', en: 'experience, suffering, emotion', def: 'What one undergoes; feeling, passion, attribute.', tags: ['heidegger', 'plato', 'aristotle', 'stoic'], tier: 2 },
+  { g: 'διάθεσις', en: 'disposition, arrangement, condition', def: 'Arrangement, state, disposition.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἕξις', en: 'habit, state, having', def: 'A settled state or disposition; a having.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'αἴσθησις', en: 'perception, sensation', def: 'Sense-perception.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'ἔργον', en: 'work, deed, function', def: 'Work or function; what a thing characteristically does.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'ὄργανον', en: 'tool, instrument', def: 'Instrument; also title of Aristotle\'s logical works.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'χρῆμα', en: 'thing, goods, money', def: 'A thing one needs or uses; (pl.) money.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'μορφή', en: 'shape, form', def: 'Shape, form; paired with matter in Aristotle.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ὕλη', en: 'matter, timber, forest', def: 'Matter; originally "wood, timber".', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'στέρησις', en: 'privation', def: 'Lack or absence of a form that belongs to a thing.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'πέρας', en: 'limit, boundary', def: 'Limit, end; for Heidegger where a thing begins its presencing.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'τὸ αὐτό', en: 'the same', def: 'The same; Parmenides: thinking and being are the same.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἕν', en: 'one, unity', def: 'One, unity; τὸ ἕν, the One.', tags: ['heidegger', 'presocratic', 'plato', 'plotinus'], tier: 2 },
+  { g: 'πάντα', en: 'all things', def: 'All things, everything.', tags: ['presocratic'], tier: 2 },
+  { g: 'ἀεί', en: 'always, ever', def: 'Always, forever.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 2 },
+  { g: 'νῦν', en: 'now, the present', def: 'Now; the now in Aristotle\'s account of time.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'πῦρ', en: 'fire', def: 'Fire; for Heraclitus the ever-living fire.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'κεραυνός', en: 'thunderbolt', def: 'Thunderbolt that "steers all things" (Heraclitus).', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'φῶς', en: 'light', def: 'Light.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'γῆ', en: 'earth', def: 'Earth, land.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'οὐρανός', en: 'sky, heaven', def: 'The heavens, sky.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 2 },
+  { g: 'θνητοί', en: 'mortals', def: 'Mortals, human beings as those who die.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἀθάνατοι', en: 'immortals', def: 'The deathless ones, the gods.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'δαίμων', en: 'divinity, spirit', def: 'Divine power, guiding spirit.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'ὁδός', en: 'way, path, journey', def: 'Road, path, way.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'μέθοδος', en: 'method, pursuit', def: 'Lit. "way after": a path of inquiry.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'ἀπορία', en: 'impasse, perplexity', def: 'Lit. "no way through": a puzzle.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'γένεσις', en: 'coming to be, origin, birth', def: 'Generation, becoming.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'φθορά', en: 'passing away, destruction', def: 'Perishing, corruption.', tags: ['aristotle'], tier: 2 },
+  { g: 'γίγνεσθαι', en: 'to become, to come into being, to happen', def: 'To come to be, to happen.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'ζωή', en: 'life, livelihood', def: 'Life (natural, biological).', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'βίος', en: 'life, way of life', def: 'A life, the course or manner of a life.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ζῷον', en: 'living being, animal', def: 'Living creature.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'χείρ', en: 'hand', def: 'Hand.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἀρετή', en: 'excellence, virtue', def: 'Excellence of any kind; virtue.', tags: ['plato', 'aristotle', 'stoic'], tier: 2 },
+  { g: 'εὐδαιμονία', en: 'happiness, flourishing', def: 'Living well; the highest human good.', tags: ['plato', 'aristotle', 'stoic'], tier: 2 },
+  { g: 'ἀγαθόν', en: 'the good, good, benefit', def: 'Good; τὸ ἀγαθόν, the Good.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'καλόν', en: 'beautiful, noble', def: 'Beautiful, fine, noble.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'φιλοσοφία', en: 'philosophy', def: 'Love of wisdom.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'σοφόν', en: 'the wise', def: 'What is wise; Heraclitus\' τὸ σοφόν.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἐπιμέλεια', en: 'care, concern', def: 'Care, attention; care of the soul.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'ἔρις', en: 'strife', def: 'Strife, discord.', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἁρμονία', en: 'harmony, fitting-together', def: 'Joining, fitting together; attunement.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'ἄπειρον', en: 'the boundless, the infinite, the indefinite', def: 'The unlimited; Anaximander\'s origin of all things.', tags: ['heidegger', 'presocratic', 'plato', 'aristotle'], tier: 2 },
+  { g: 'αἰών', en: 'lifetime, age, eternity', def: 'Life-span, age, eternity.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'χώρα', en: 'place, room, receptacle', def: 'Space, region; in the Timaeus the receptacle of becoming.', tags: ['heidegger', 'plato'], tier: 2 },
+  { g: 'τόπος', en: 'place, region, topic', def: 'Place, location.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'μεταβολή', en: 'change, transition', def: 'Change, transformation.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'συμβεβηκός', en: 'accident, attribute', def: 'What happens to belong to a thing, not essentially.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ἀπόδειξις', en: 'demonstration, proof', def: 'Showing forth; demonstrative proof.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'διαλεκτική', en: 'dialectic', def: 'The art of discussion by question and answer.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'φωνή', en: 'voice, sound, language', def: 'Voice, vocal sound.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'σημαίνειν', en: 'to signify, to indicate, to give a sign', def: 'To show by a sign, to mean.', tags: ['heidegger', 'presocratic', 'aristotle'], tier: 2 },
+  { g: 'κρύπτεσθαι', en: 'to hide oneself', def: 'To conceal oneself; "nature loves to hide".', tags: ['heidegger', 'presocratic'], tier: 2 },
+  { g: 'ἀεὶ ὄν', en: 'what always is', def: 'Ever-being; the permanent.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'μὴ ὄν', en: 'non-being', def: 'What is not.', tags: ['heidegger', 'presocratic', 'plato'], tier: 2 },
+  { g: 'ἐνεργείᾳ ὄν', en: 'being in actuality', def: 'What is actually.', tags: ['heidegger', 'aristotle'], tier: 3 },
+  { g: 'δυνάμει ὄν', en: 'being in potentiality', def: 'What is potentially.', tags: ['heidegger', 'aristotle'], tier: 3 },
+  { g: 'ὑψίπολις', en: 'high in the city', def: 'Towering in the city (Antigone ode).', tags: ['heidegger'], tier: 3 },
+  { g: 'ἄπολις', en: 'cityless', def: 'Without a city, outcast (Antigone ode).', tags: ['heidegger'], tier: 3 },
+  { g: 'παντοπόρος', en: 'all-resourceful', def: 'Finding a way everywhere (Antigone ode).', tags: ['heidegger'], tier: 3 },
+  { g: 'ἄπορος', en: 'without a way', def: 'Without resource, at a loss.', tags: ['heidegger'], tier: 3 },
+
+  // ---------- Presocratics ----------
+  { g: 'ἄτομος', en: 'atom, uncuttable', def: 'Uncuttable; the indivisible particles of the atomists.', tags: ['presocratic', 'epicurean'], tier: 2 },
+  { g: 'κενόν', en: 'void, empty space', def: 'The empty; the void in which atoms move.', tags: ['presocratic', 'epicurean', 'aristotle'], tier: 2 },
+  { g: 'στοιχεῖον', en: 'element, letter, basic principle', def: 'Element; also a letter of the alphabet.', tags: ['presocratic', 'plato', 'aristotle'], tier: 2 },
+  { g: 'ῥιζώματα', en: 'roots', def: 'Empedocles\' four roots (elements).', tags: ['presocratic'], tier: 3 },
+  { g: 'φιλότης', en: 'love, friendship', def: 'Love, the uniting force in Empedocles.', tags: ['presocratic'], tier: 3 },
+  { g: 'νεῖκος', en: 'strife', def: 'Strife, the separating force in Empedocles.', tags: ['presocratic'], tier: 3 },
+  { g: 'ἀήρ', en: 'air, mist', def: 'Air; Anaximenes\' first principle.', tags: ['presocratic'], tier: 3 },
+  { g: 'ὕδωρ', en: 'water', def: 'Water; Thales\' first principle.', tags: ['presocratic'], tier: 3 },
+  { g: 'μέτρον', en: 'measure, limit, metre', def: 'Measure; "man is the measure of all things".', tags: ['presocratic', 'plato'], tier: 2 },
+  { g: 'σῆμα', en: 'sign, mark, tomb', def: 'Sign, mark; also grave-marker.', tags: ['presocratic', 'plato'], tier: 3 },
+  { g: 'σῶμα', en: 'body, corpse', def: 'Body.', tags: ['plato', 'aristotle', 'general'], tier: 2 },
+
+  // ---------- Plato ----------
+  { g: 'ἀνάμνησις', en: 'recollection, remembrance', def: 'Learning as recollecting what the soul already knew.', tags: ['plato'], tier: 2 },
+  { g: 'μέθεξις', en: 'participation', def: 'The relation of things to the Forms they share in.', tags: ['plato'], tier: 2 },
+  { g: 'μίμησις', en: 'imitation, representation', def: 'Imitation; artistic representation.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'εἰκών', en: 'image, likeness', def: 'Image, likeness.', tags: ['plato'], tier: 2 },
+  { g: 'εἴδωλον', en: 'phantom, image', def: 'Image, phantom, idol.', tags: ['plato'], tier: 3 },
+  { g: 'παράδειγμα', en: 'model, pattern', def: 'Pattern, example, paradigm.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'δημιουργός', en: 'craftsman, maker', def: 'Craftsman; the divine maker of the Timaeus.', tags: ['plato'], tier: 2 },
+  { g: 'ἔρως', en: 'love, desire', def: 'Passionate love; desire for the beautiful.', tags: ['plato'], tier: 2 },
+  { g: 'μανία', en: 'madness, frenzy, inspiration', def: 'Madness, divine frenzy.', tags: ['plato'], tier: 3 },
+  { g: 'φάρμακον', en: 'drug, remedy, poison', def: 'Drug: both remedy and poison.', tags: ['plato'], tier: 3 },
+  { g: 'θυμός', en: 'spirit, anger, heart', def: 'Spirit, the spirited part of the soul.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'ἐπιθυμία', en: 'appetite, desire', def: 'Desire, the appetitive part of the soul.', tags: ['plato', 'aristotle', 'stoic'], tier: 2 },
+  { g: 'λογιστικόν', en: 'the rational part', def: 'The reasoning part of the soul.', tags: ['plato'], tier: 3 },
+  { g: 'δικαιοσύνη', en: 'justice, righteousness', def: 'Justice as a virtue of soul and city.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'σωφροσύνη', en: 'moderation, temperance', def: 'Self-control, soundness of mind.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'ἀνδρεία', en: 'courage, manliness', def: 'Courage, manliness.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'εἰρωνεία', en: 'irony, dissembling', def: 'Feigned ignorance.', tags: ['plato', 'aristotle'], tier: 3 },
+  { g: 'ἔλεγχος', en: 'refutation, testing', def: 'Cross-examination that tests a claim.', tags: ['plato'], tier: 2 },
+  { g: 'σοφιστής', en: 'sophist, expert, sage', def: 'Professional teacher of wisdom and rhetoric.', tags: ['plato'], tier: 2 },
+  { g: 'νόησις', en: 'understanding, intellection', def: 'Thinking; the highest segment of the Divided Line.', tags: ['plato', 'aristotle', 'plotinus'], tier: 2 },
+  { g: 'διάνοια', en: 'thought, reasoning', def: 'Discursive thought.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'πίστις', en: 'belief, trust, proof', def: 'Trust, belief, conviction.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'εἰκασία', en: 'imagining, conjecture', def: 'Image-thinking; lowest segment of the Divided Line.', tags: ['plato'], tier: 3 },
+  { g: 'ἐπέκεινα', en: 'beyond', def: 'On the far side; the Good is "beyond being".', tags: ['heidegger', 'plato', 'plotinus'], tier: 3 },
+
+  // ---------- Aristotle ----------
+  { g: 'τὸ τί ἦν εἶναι', en: 'essence', def: 'Lit. "the what-it-was-to-be".', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'τί ἐστι', en: 'what is it?', def: 'The question of essence.', tags: ['heidegger', 'plato', 'aristotle'], tier: 2 },
+  { g: 'γένος', en: 'genus, kind, race', def: 'Kind, family, genus.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'διαφορά', en: 'difference, distinction, disagreement', def: 'Difference; the differentia that defines a species.', tags: ['heidegger', 'aristotle'], tier: 2 },
+  { g: 'ὁρισμός', en: 'definition, delimitation', def: 'Definition; setting a boundary.', tags: ['aristotle'], tier: 2 },
+  { g: 'ἴδιον', en: 'property, peculiar', def: 'What is peculiar or proper to a thing.', tags: ['aristotle'], tier: 3 },
+  { g: 'συλλογισμός', en: 'syllogism, deduction', def: 'Reasoning together; deductive argument.', tags: ['aristotle', 'stoic'], tier: 2 },
+  { g: 'ἐπαγωγή', en: 'induction, leading on', def: 'Leading on from particulars to the universal.', tags: ['aristotle'], tier: 2 },
+  { g: 'ἔνδοξα', en: 'reputable opinions', def: 'Views held by many or by the wise.', tags: ['aristotle'], tier: 3 },
+  { g: 'μεσότης', en: 'mean, middle', def: 'The mean between excess and deficiency.', tags: ['aristotle'], tier: 2 },
+  { g: 'ἀκρασία', en: 'weakness of will', def: 'Lack of self-mastery.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'προαίρεσις', en: 'choice, decision', def: 'Deliberate choice.', tags: ['aristotle', 'stoic'], tier: 2 },
+  { g: 'ὄρεξις', en: 'desire, appetition', def: 'Reaching out for; desire in general.', tags: ['aristotle'], tier: 2 },
+  { g: 'φαντασία', en: 'imagination, appearance', def: 'Imagination; how things appear.', tags: ['plato', 'aristotle', 'stoic'], tier: 2 },
+  { g: 'μνήμη', en: 'memory, remembrance, record', def: 'Memory.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'φιλία', en: 'friendship, affection, love', def: 'Friendship, affection.', tags: ['plato', 'aristotle', 'epicurean'], tier: 2 },
+  { g: 'κοινωνία', en: 'community, partnership', def: 'Association, sharing in common.', tags: ['plato', 'aristotle'], tier: 3 },
+  { g: 'σχολή', en: 'leisure, discussion, school', def: 'Leisure; later, a school.', tags: ['heidegger', 'aristotle'], tier: 3 },
+  { g: 'κάθαρσις', en: 'purification, purgation', def: 'Cleansing; the effect of tragedy.', tags: ['aristotle'], tier: 2 },
+  { g: 'μῦθος', en: 'story, myth, plot', def: 'Story, tale; the plot of a tragedy.', tags: ['plato', 'aristotle'], tier: 2 },
+  { g: 'ἁμαρτία', en: 'error, missing the mark', def: 'Mistake, tragic flaw.', tags: ['aristotle'], tier: 3 },
+  { g: 'ἄκρον', en: 'extreme, peak', def: 'Topmost point, extreme.', tags: ['aristotle'], tier: 3 },
+  { g: 'συνεχές', en: 'continuous', def: 'Holding together; the continuum.', tags: ['aristotle'], tier: 3 },
+  { g: 'ἀκίνητον', en: 'unmoved', def: 'Immovable; the unmoved mover.', tags: ['aristotle'], tier: 3 },
+  { g: 'οὗ ἕνεκα', en: 'that for the sake of which', def: 'The final cause, purpose.', tags: ['heidegger', 'aristotle'], tier: 3 },
+  { g: 'καθόλου', en: 'universal', def: 'On the whole; universal.', tags: ['aristotle'], tier: 3 },
+  { g: 'καθ’ ἕκαστον', en: 'particular', def: 'Each by each; individual.', tags: ['aristotle'], tier: 3 },
+  { g: 'τόδε τι', en: 'a this, an individual', def: 'A "this-something", an individual substance.', tags: ['aristotle'], tier: 3 },
+
+  // ---------- Hellenistic & late ----------
+  { g: 'ἀταραξία', en: 'tranquility', def: 'Freedom from disturbance.', tags: ['epicurean', 'sceptic'], tier: 2 },
+  { g: 'ἀπάθεια', en: 'freedom from passion', def: 'Being free of disturbing emotions.', tags: ['stoic'], tier: 2 },
+  { g: 'ἡδονή', en: 'pleasure, enjoyment', def: 'Pleasure.', tags: ['plato', 'aristotle', 'epicurean'], tier: 2 },
+  { g: 'ἀπονία', en: 'absence of pain', def: 'Freedom from bodily pain.', tags: ['epicurean'], tier: 3 },
+  { g: 'ἐποχή', en: 'suspension of judgment, check, epoch', def: 'Holding back assent.', tags: ['sceptic', 'stoic'], tier: 2 },
+  { g: 'πνεῦμα', en: 'breath, spirit, wind', def: 'Breath; the Stoic active, fiery breath.', tags: ['stoic'], tier: 2 },
+  { g: 'οἰκείωσις', en: 'appropriation, affinity', def: 'Making one\'s own; natural self-affinity.', tags: ['stoic'], tier: 3 },
+  { g: 'ἡγεμονικόν', en: 'ruling faculty', def: 'The commanding part of the soul.', tags: ['stoic'], tier: 3 },
+  { g: 'λεκτόν', en: 'sayable, meaning', def: 'What is said; the meaning of a statement.', tags: ['stoic'], tier: 3 },
+  { g: 'ἀδιάφορα', en: 'indifferents', def: 'Things neither good nor bad.', tags: ['stoic'], tier: 3 },
+  { g: 'πρόνοια', en: 'providence, forethought', def: 'Forethought, providence.', tags: ['stoic', 'plato'], tier: 3 },
+  { g: 'ἔκστασις', en: 'ecstasy, standing outside', def: 'Being outside oneself.', tags: ['heidegger', 'plotinus'], tier: 3 },
+  { g: 'ἐπιστροφή', en: 'return, conversion', def: 'Turning back toward the source.', tags: ['plotinus'], tier: 3 },
+  { g: 'πρόοδος', en: 'procession', def: 'Going forth from the One.', tags: ['plotinus'], tier: 3 },
+]
+
+/** Fragments and phrases philosophers quote in Greek. */
+export const PHRASES: Phrase[] = [
+  { g: 'πάντα ῥεῖ', en: 'everything flows', source: 'attributed to Heraclitus' },
+  { g: 'φύσις κρύπτεσθαι φιλεῖ', en: 'nature loves to hide', source: 'Heraclitus B123' },
+  { g: 'ἦθος ἀνθρώπῳ δαίμων', en: "a person's character is their fate", source: 'Heraclitus B119', note: 'Heidegger: "the (familiar) abode is for man the open region for the presencing of god".' },
+  { g: 'πόλεμος πάντων μὲν πατήρ ἐστι', en: 'war is the father of all', source: 'Heraclitus B53' },
+  { g: 'τὰ δὲ πάντα οἰακίζει κεραυνός', en: 'the thunderbolt steers all things', source: 'Heraclitus B64' },
+  { g: 'ἓν πάντα εἶναι', en: 'all things are one', source: 'Heraclitus B50' },
+  { g: 'τὸ γὰρ αὐτὸ νοεῖν ἐστίν τε καὶ εἶναι', en: 'for thinking and being are the same', source: 'Parmenides B3' },
+  { g: 'χρὴ τὸ λέγειν τε νοεῖν τ’ ἐὸν ἔμμεναι', en: 'it is necessary to say and think that being is', source: 'Parmenides B6' },
+  { g: 'γνῶθι σεαυτόν', en: 'know thyself', source: 'Delphic maxim' },
+  { g: 'ζῷον λόγον ἔχον', en: 'the living being that has logos', source: 'Aristotle, Politics' },
+  { g: 'ζῷον πολιτικόν', en: 'political animal', source: 'Aristotle, Politics' },
+  { g: 'τὸ ὂν λέγεται πολλαχῶς', en: 'being is said in many ways', source: 'Aristotle, Metaphysics' },
+  { g: 'τί τὸ ὄν', en: 'what is being?', source: 'Aristotle, Metaphysics Z' },
+  { g: 'πάντες ἄνθρωποι τοῦ εἰδέναι ὀρέγονται φύσει', en: 'all humans by nature desire to know', source: 'Aristotle, Metaphysics A1' },
+  { g: 'ἐπέκεινα τῆς οὐσίας', en: 'beyond being', source: 'Plato, Republic 509b' },
+  { g: 'πολλὰ τὰ δεινὰ κοὐδὲν ἀνθρώπου δεινότερον πέλει', en: 'many things are uncanny, but nothing more uncanny than man', source: 'Sophocles, Antigone 332', note: 'Translated at length in Introduction to Metaphysics.' },
+  { g: 'ὁδὸς ἄνω κάτω μία καὶ ὡυτή', en: 'the way up and the way down are one and the same', source: 'Heraclitus B60' },
+  { g: 'ἡ φύσις ἡ λεγομένη ὡς γένεσις ὁδός ἐστιν εἰς φύσιν', en: 'nature in the sense of genesis is a path to nature', source: 'Aristotle, Physics B1', note: 'Heidegger, "On the Essence and Concept of Φύσις".' },
+  { g: 'πάντων χρημάτων μέτρον ἐστὶν ἄνθρωπος', en: 'man is the measure of all things', source: 'Protagoras B1' },
+  { g: 'δῆλον γὰρ ὡς ὑμεῖς μὲν ταῦτα τί ποτε βούλεσθε σημαίνειν ὁπόταν ὂν φθέγγησθε πάλαι γιγνώσκετε', en: 'for clearly you have long been aware of what you mean when you use the expression "being"', source: 'Plato, Sophist 244a', note: 'The epigraph of Being and Time.' },
+]
+
+/** Names you will meet constantly. */
+export const NAMES: { g: string; en: string }[] = [
+  { g: 'Θαλῆς', en: 'Thales' },
+  { g: 'Ἀναξίμανδρος', en: 'Anaximander' },
+  { g: 'Ἀναξιμένης', en: 'Anaximenes' },
+  { g: 'Πυθαγόρας', en: 'Pythagoras' },
+  { g: 'Ἡράκλειτος', en: 'Heraclitus' },
+  { g: 'Παρμενίδης', en: 'Parmenides' },
+  { g: 'Ζήνων', en: 'Zeno' },
+  { g: 'Ἐμπεδοκλῆς', en: 'Empedocles' },
+  { g: 'Ἀναξαγόρας', en: 'Anaxagoras' },
+  { g: 'Δημόκριτος', en: 'Democritus' },
+  { g: 'Πρωταγόρας', en: 'Protagoras' },
+  { g: 'Σωκράτης', en: 'Socrates' },
+  { g: 'Πλάτων', en: 'Plato' },
+  { g: 'Ἀριστοτέλης', en: 'Aristotle' },
+  { g: 'Ἐπίκουρος', en: 'Epicurus' },
+  { g: 'Πλωτῖνος', en: 'Plotinus' },
+  { g: 'Ὅμηρος', en: 'Homer' },
+  { g: 'Ἡσίοδος', en: 'Hesiod' },
+  { g: 'Σοφοκλῆς', en: 'Sophocles' },
+  { g: 'Πίνδαρος', en: 'Pindar' },
+  { g: 'Ἀντιγόνη', en: 'Antigone' },
+  { g: 'Οἰδίπους', en: 'Oedipus' },
+]
