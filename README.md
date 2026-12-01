@@ -31,13 +31,27 @@ host (GitHub Pages, Netlify, Cloudflare Pages), open it in Chrome and choose
 
 ### Android app (Capacitor)
 
-Needs Android Studio (which brings the SDK and Java):
+The same web app is wrapped as a native Android app in `app/android`
+(package `app.phone.greek`). Its files, audio clips and the speech engine ship
+inside the APK; only the speech model (downloaded once) and account sync use
+the network.
+
+To build it without Android Studio you need a JDK 21 and the Android SDK. This
+machine has them in `C:\Users\alber\Android` (`jdk-21`, `Sdk`). Then:
 
 ```powershell
-cd app
-npm run android:sync   # build web app + copy into android/
-npm run android:open   # open in Android Studio, then Run
+powershell -ExecutionPolicy Bypass -File app\scripts\build-android.ps1
 ```
+
+That builds the web app, syncs it into `app/android`, runs Gradle, and copies
+the APK to `android-build/Phoni-<version>.apk`. It is debug-signed: fine for
+installing on your own phone (allow "install unknown apps"), but the Play
+Store needs a release build signed with your own key. Updates install over the
+old version as long as they are built on the same machine (same debug key).
+
+Or open it in Android Studio: `npm run android:open`, then Run.
+
+Icons and splash screens are drawn by `tools/make_icons.py`.
 
 ## How the pieces fit
 
