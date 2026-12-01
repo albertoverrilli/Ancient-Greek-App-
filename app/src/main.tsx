@@ -19,7 +19,22 @@ import { enableSpeech, scorePronunciation } from './lib/asr'
 
 // The offline cache serves the previous version first; when a new version has
 // downloaded and taken over, reload once so updates show up straight away.
-registerSW({ immediate: true })
+// Browsers do not reliably look for a new version on their own, so ask on
+// start-up, whenever the app comes back into view, and every half hour.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, reg) {
+    if (!reg) return
+    const check = () => {
+      if (navigator.onLine) reg.update().catch(() => {})
+    }
+    check()
+    setInterval(check, 30 * 60 * 1000)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') check()
+    })
+  },
+})
 
 // dev-only hook so the scorer can be exercised from the console without a microphone
 if (import.meta.env.DEV) Object.assign(window, { __grc: { enableSpeech, scorePronunciation } })
