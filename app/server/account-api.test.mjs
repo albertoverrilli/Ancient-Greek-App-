@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { handle } from './account-api.mjs'
+import { findCredentials, handle } from './account-api.mjs'
 import { memoryStore } from './memory-store.mjs'
 
 const call = (store, op, body = {}, token, ip = '1.2.3.4') => handle(store, { op, body, token, ip })
@@ -64,5 +64,23 @@ describe('account api', () => {
     for (let i = 0; i < 10; i++) await call(s, 'signup', { username: `user${i}`, password: 'secret1' })
     await expect(call(s, 'signup', { username: 'user10', password: 'secret1' })).rejects.toMatchObject({ status: 429 })
     await call(s, 'signup', { username: 'user10', password: 'secret1' }, undefined, '5.6.7.8')
+  })
+})
+
+describe('findCredentials', () => {
+  it('finds the database under the usual names or any prefix', () => {
+    expect(findCredentials({ KV_REST_API_URL: 'u', KV_REST_API_TOKEN: 't' })).toEqual({ url: 'u', token: 't' })
+    expect(findCredentials({ UPSTASH_REDIS_REST_URL: 'u', UPSTASH_REDIS_REST_TOKEN: 't' })).toEqual({ url: 'u', token: 't' })
+    expect(findCredentials({ STORAGE_KV_REST_API_URL: 'u', STORAGE_KV_REST_API_TOKEN: 't' })).toEqual({ url: 'u', token: 't' })
+    expect(
+      findCredentials({ greek_KV_REST_API_URL: 'u', greek_KV_REST_API_READ_ONLY_TOKEN: 'r', greek_KV_REST_API_TOKEN: 't' }),
+    ).toEqual({
+      url: 'u',
+      token: 't',
+    })
+  })
+  it('needs a URL and token with the same prefix', () => {
+    expect(findCredentials({ A_KV_REST_API_URL: 'u', B_KV_REST_API_TOKEN: 't' })).toBeNull()
+    expect(findCredentials({ REDIS_URL: 'redis://x' })).toBeNull()
   })
 })
