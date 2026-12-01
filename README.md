@@ -4,11 +4,12 @@ A Duolingo-style app for learning to **pronounce** (Erasmian) the Greek you meet
 Heidegger and ancient philosophy, with on-device speech feedback.
 
 - **Learn**: alphabet → diphthongs → breathings/accents → prefixes and endings.
-- **Practice**: spaced review of 201 philosophical terms (124 used by Heidegger),
+- **Practice**: spaced review of 357 philosophical terms (146 used by Heidegger, plus
+  the Greek of Nietzsche, Arendt, Gadamer, Foucault, Derrida and Agamben),
   with meaning quizzes (translation / Heidegger's rendering / definition),
   "how is this pronounced?" questions and read-aloud scoring.
 - **Words**: searchable glossary (Greek, English or transliteration such as
-  `aletheia`), 20 famous fragments/phrases, 22 names.
+  `aletheia`), 30 famous fragments/phrases, 43 names.
 
 It is a web app (PWA) that installs on Android from Chrome, and the same code is
 wrapped as a native Android app with Capacitor (`app/android`).

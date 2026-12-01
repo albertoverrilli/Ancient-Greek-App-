@@ -64,7 +64,9 @@ export function pickReviewWords(o: ReviewOptions, max = 10): { due: VocabEntry[]
 }
 
 export function reviewSteps(o: ReviewOptions, due: VocabEntry[], fresh: VocabEntry[]): Step[] {
-  const pool = eligibleWords(o)
+  // wrong answers come from the chosen vocabulary, or from everything when that is too small to fill a question
+  const chosen = eligibleWords(o)
+  const pool = chosen.length >= 8 ? chosen : VOCAB
   const meanings = (mode: QuizMode) => pool.map((w) => meaningOf(w, mode))
   const words = [...fresh, ...due]
   const allGreek = pool.map((w) => w.g)

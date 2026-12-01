@@ -1321,6 +1321,16 @@ select:focus,
     color 0.15s,
     border-color 0.15s;
 }
+.chip-group {
+  display: grid;
+  gap: 0.35rem;
+}
+.chip-group > span {
+  font-size: 0.95rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
 .chip.on {
   background: var(--btn);
   border-color: var(--btn);

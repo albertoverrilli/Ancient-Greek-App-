@@ -14,6 +14,15 @@ const TAGS: { tag: Tag; label: string }[] = [
   { tag: 'plotinus', label: 'Plotinus' },
   { tag: 'sceptic', label: 'Sceptics' },
 ]
+/** Modern philosophers who think through the Greek words themselves. */
+const MODERN: { tag: Tag; label: string }[] = [
+  { tag: 'nietzsche', label: 'Nietzsche' },
+  { tag: 'arendt', label: 'Arendt' },
+  { tag: 'gadamer', label: 'Gadamer' },
+  { tag: 'foucault', label: 'Foucault' },
+  { tag: 'derrida', label: 'Derrida' },
+  { tag: 'agamben', label: 'Agamben' },
+]
 
 const OPTS_KEY = 'grc.reviewOptions'
 const defaults: ReviewOptions = { tags: ['heidegger'], maxTier: 2, newPerSession: 5, mode: 'gloss', speak: true }
@@ -104,6 +113,20 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
               {label}
             </button>
           ))}
+        </div>
+        <div className="chip-group">
+          <span>Modern readers</span>
+          <div className="chips">
+            {MODERN.map(({ tag, label }) => (
+            <button
+                key={tag}
+                className={`chip ${opts.tags.includes(tag) ? 'on' : ''}`}
+                onClick={() => update({ tags: opts.tags.includes(tag) ? opts.tags.filter((t) => t !== tag) : [...opts.tags, tag] })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <p className="small">{opts.tags.length === 0 ? 'All sources' : ''}</p>
         <label>
