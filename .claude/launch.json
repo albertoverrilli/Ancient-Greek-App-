@@ -26,6 +26,21 @@
         "account-server"
       ],
       "port": 8787
+    },
+    {
+      "name": "greek-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "app",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
     }
   ]
 }
