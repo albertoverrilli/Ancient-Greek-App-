@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import humanAudio from '../data/humanAudio.json'
 import { enableSpeech, useAsrStatus } from '../lib/asr'
 import { MODEL } from '../lib/modelConfig'
@@ -33,6 +34,19 @@ export function About() {
           Reset progress
         </button>
       </section>
+
+      {!Capacitor.isNativePlatform() && (
+        <section>
+          <h2>Android app</h2>
+          <p>
+            Φωνή is also an Android app: everything works offline, with all the audio built in. Open this page on your phone,
+            download the app, then open the file to install it. Android will ask you to allow installs from your browser once.
+          </p>
+          <a className="secondary download" href={ANDROID_APK}>
+            Download for Android <span className="small">(APK, 16 MB)</span>
+          </a>
+        </section>
+      )}
 
       <section>
         <h2>Appearance</h2>
@@ -123,3 +137,6 @@ export function About() {
     </div>
   )
 }
+
+/** Always points at the latest build (a redirect on the website). */
+const ANDROID_APK = 'https://www.albertoverrilli.com/phoni.apk'

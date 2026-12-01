@@ -49,6 +49,13 @@ installing on your own phone (allow "install unknown apps"), but the Play
 Store needs a release build signed with your own key. Updates install over the
 old version as long as they are built on the same machine (same debug key).
 
+**Publishing a new APK.** Phones download it from
+https://www.albertoverrilli.com/phoni.apk, a redirect on the website to
+`downloads/Phoni-<version>.apk`. To ship an update: bump `versionCode` and
+`versionName` in `app/android/app/build.gradle`, build, copy the APK into the
+website repo's `downloads/`, point the `/phoni.apk` redirect in its
+`vercel.json` at the new file, then commit and push the website.
+
 Or open it in Android Studio: `npm run android:open`, then Run.
 
 Icons and splash screens are drawn by `tools/make_icons.py`.
