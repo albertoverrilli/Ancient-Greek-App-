@@ -30,28 +30,29 @@
   --glow: rgb(255 250 240 / 0.7);
 }
 :root[data-style='classic'][data-scheme='dark'] {
-  --paper: #15120e;
-  --paper-2: #0f0d0a;
-  --card: #1f1a15;
+  /* black surfaces, warm ink and gilt */
+  --paper: #000000;
+  --paper-2: #171717;
+  --card: #0e0e0e;
   --ink: #ede4d4;
-  --ink-2: #b3a792;
-  --ink-3: #7f7463;
-  --line: #2f2820;
-  --line-2: #45392c;
+  --ink-2: #ada28f;
+  --ink-3: #6f675b;
+  --line: #222222;
+  --line-2: #353330;
   --accent: #d6927a;
   --gilt: #c9a862;
   --btn: #ede4d4;
-  --btn-ink: #17130f;
+  --btn-ink: #0a0a0a;
   --progress: #c9a862;
   --good: #92b882;
-  --good-bg: #1d2719;
+  --good-bg: #131c10;
   --close: #d8a85e;
   --off: #e3846d;
-  --off-bg: #33201a;
+  --off-bg: #2a1410;
   --shadow: 0 0 0;
-  --highlight: rgb(255 255 255 / 0.045);
-  --grain: 0.05;
-  --glow: rgb(255 230 190 / 0.035);
+  --highlight: rgb(255 255 255 / 0.05);
+  --grain: 0;
+  --glow: transparent;
 }
 :root[data-style='mono'][data-scheme='light'] {
   --paper: #ffffff;

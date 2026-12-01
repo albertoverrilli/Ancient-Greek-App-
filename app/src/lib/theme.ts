@@ -30,7 +30,7 @@ function read(): Theme {
 
 /** Toolbar colour for the browser / Android status bar, per style and scheme. */
 const BAR: Record<Style, [light: string, dark: string]> = {
-  classic: ['#f4eee3', '#15120e'],
+  classic: ['#f4eee3', '#000000'],
   mono: ['#ffffff', '#000000'],
 }
 
