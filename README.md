@@ -49,6 +49,20 @@ npm run android:open   # open in Android Studio, then Run
 | Calibration | `app/scripts/calibrate.ts` | Scores every human clip against its own word and all others. On all 39 Commons clips: correct word ranked 1st in 32/39 (2nd in the rest), AUC 0.983. |
 | Content | `app/src/data/lessons.ts`, `vocab.ts` | Add words here; then re-run the audio generation below. |
 | Progress | `app/src/lib/progress.ts` | localStorage; Leitner-box spaced repetition. |
+| Accounts | `app/src/lib/account.ts`, `app/server/account-api.mjs` | Optional username + password. Progress stays in localStorage and is also saved to the account 1.5 s after each change; on start-up the two copies are merged (best lesson scores, most-practised cards). |
+
+### Accounts (server)
+
+The API is one dependency-free file, `app/server/account-api.mjs`, deployed as a
+Vercel function on the website at `/api/phone-greek` (copy it to
+`api/phone-greek.mjs` there). Passwords are hashed with scrypt; sessions are
+random tokens that last 90 days from last use. It stores everything in an
+Upstash Redis database connected to that Vercel project (Storage → Upstash for
+Redis), which supplies `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+
+For local development, run `npm run account-server` alongside `npm run dev`:
+the dev build talks to that in-memory stand-in on port 8787, never to the live
+site. Set `VITE_ACCOUNT_API` to point a build somewhere else.
 
 ### After editing words or lessons
 

@@ -34,5 +34,5 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts'] },
+  test: { include: ['src/**/*.test.ts', 'server/**/*.test.mjs'] },
 })

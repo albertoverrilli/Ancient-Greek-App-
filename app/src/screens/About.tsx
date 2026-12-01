@@ -2,12 +2,14 @@ import humanAudio from '../data/humanAudio.json'
 import { enableSpeech, useAsrStatus } from '../lib/asr'
 import { MODEL } from '../lib/modelConfig'
 import { resetProgress, useProgress } from '../lib/progress'
+import { useAccount } from '../lib/account'
 import { ModelProgress } from '../components/SpeakPanel'
 import { STYLE_LABEL, type HumanClip } from '../lib/audio'
 
 export function About() {
   const asr = useAsrStatus()
   const p = useProgress()
+  const acct = useAccount()
   const clips = humanAudio as HumanClip[]
   return (
     <div className="about">
@@ -16,10 +18,14 @@ export function About() {
         <p>
           {p.xp} XP · {p.streak}-day streak · {Object.keys(p.lessonsDone).length} lessons · {Object.keys(p.cards).length} words seen
         </p>
+        <p>
+          <a href="#account">{acct.username ? `Account: ${acct.username}` : 'Sign in or create an account'}</a> to keep your progress
+          across devices.
+        </p>
         <button
           className="link danger"
           onClick={() => {
-            if (confirm('Erase all progress on this device?')) resetProgress()
+            if (confirm(acct.username ? 'Erase all progress on this device and in your account?' : 'Erase all progress on this device?')) resetProgress()
           }}
         >
           Reset progress

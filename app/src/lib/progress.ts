@@ -50,6 +50,37 @@ export const useProgress = () =>
 
 export const getProgress = () => state
 
+/** Called after every change, e.g. to sync to an account. */
+export function subscribeProgress(l: () => void) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+/** Replace everything, e.g. with progress loaded from an account. */
+export function replaceProgress(p: Progress) {
+  save({ ...empty, ...p })
+}
+
+/**
+ * Combine two copies of progress (this device and the account) without losing
+ * work from either: best score per lesson, the more-practised copy of each card,
+ * the higher XP, and the more recent streak.
+ */
+export function mergeProgress(a: Progress, b: Progress): Progress {
+  const lessonsDone = { ...a.lessonsDone }
+  for (const [id, pct] of Object.entries(b.lessonsDone ?? {})) lessonsDone[id] = Math.max(pct, lessonsDone[id] ?? 0)
+  const cards = { ...a.cards }
+  for (const [w, c] of Object.entries(b.cards ?? {})) {
+    const mine = cards[w]
+    if (!mine || c.seen > mine.seen || (c.seen === mine.seen && c.due > mine.due)) cards[w] = c
+  }
+  const sa = a.streakDay ?? ''
+  const sb = b.streakDay ?? ''
+  const streak =
+    sa === sb ? { streakDay: sa, streak: Math.max(a.streak, b.streak) } : sa > sb ? { streakDay: sa, streak: a.streak } : { streakDay: sb, streak: b.streak }
+  return { lessonsDone, cards, xp: Math.max(a.xp ?? 0, b.xp ?? 0), ...streak }
+}
+
 const today = () => new Date().toISOString().slice(0, 10)
 
 function bumpStreak(p: Progress): Progress {

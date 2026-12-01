@@ -773,3 +773,66 @@ select,
   font-size: 0.85rem;
   padding-left: 1.1rem;
 }
+
+/* ---------- account ---------- */
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.account-chip {
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-chip span {
+  color: var(--accent);
+}
+.account-chip.on {
+  border-color: var(--accent);
+}
+.account section {
+  margin-bottom: 1.5rem;
+}
+.account h2 {
+  font-size: 1.15rem;
+}
+.account-name {
+  color: var(--accent);
+}
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.account-form label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.account-form .search {
+  font-weight: 400;
+}
+.account-actions {
+  justify-content: flex-start;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.primary.danger {
+  background: var(--off);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--off) 70%, black);
+}
+@media (max-width: 440px) {
+  .top .sub {
+    display: none; /* leave room for the streak and the account button */
+  }
+}
