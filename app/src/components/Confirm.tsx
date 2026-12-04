@@ -8,6 +8,7 @@ export function Confirm({
   cancel = 'Not now',
   onConfirm,
   onCancel,
+  onDismiss = onCancel,
   icon,
 }: {
   title: string
@@ -16,6 +17,8 @@ export function Confirm({
   cancel?: string
   onConfirm: () => void
   onCancel: () => void
+  /** Esc or a tap outside the box; defaults to onCancel */
+  onDismiss?: () => void
   icon?: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -30,10 +33,10 @@ export function Confirm({
       className="confirm"
       onCancel={(e) => {
         e.preventDefault()
-        onCancel()
+        onDismiss()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onCancel() // click on the backdrop
+        if (e.target === ref.current) onDismiss() // click on the backdrop
       }}
     >
       <div className="confirm-body">

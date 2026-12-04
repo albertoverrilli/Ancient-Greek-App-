@@ -5,17 +5,27 @@ import { NAMES, PHRASES, VOCAB } from '../data/vocab'
 import { lessonSteps } from '../lib/steps'
 import { finishLesson, unlockLesson, useProgress } from '../lib/progress'
 import { CheckIcon, Confirm, LockIcon } from '../components/Confirm'
+import { clearSession, lessonKey, loadSession, positionText, type SavedSession } from '../lib/savedSessions'
 
 export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
   const progress = useProgress()
   const [active, setActive] = useState<Lesson | null>(null)
   const [steps, setSteps] = useState<ReturnType<typeof lessonSteps>>([])
   const [asking, setAsking] = useState<Lesson | null>(null)
+  const [resumeAsk, setResumeAsk] = useState<{ lesson: Lesson; saved: SavedSession } | null>(null)
+  const [resume, setResume] = useState<SavedSession | null>(null)
 
-  const open = (l: Lesson) => {
-    setSteps(lessonSteps(l))
+  const start = (l: Lesson, saved: SavedSession | null) => {
+    setSteps(saved ? [] : lessonSteps(l))
+    setResume(saved)
     setActive(l)
     onImmersive(true)
+  }
+  /** Open a lesson, offering to pick up where you left off if it was left part-way. */
+  const open = (l: Lesson) => {
+    const saved = loadSession(lessonKey(l.id))
+    if (saved) setResumeAsk({ lesson: l, saved })
+    else start(l, null)
   }
   const close = () => {
     setActive(null)
@@ -26,6 +36,8 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
     return (
       <Session
         steps={steps}
+        saveKey={lessonKey(active.id)}
+        resume={resume}
         onExit={close}
         onFinish={(results) => {
           const graded = results.filter((r) => r.step.kind !== 'intro-item')
@@ -54,6 +66,7 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
             {u.lessons.map((l) => {
               const done = l.id in progress.lessonsDone
               const open_ = unlocked(l)
+              const saved = open_ ? loadSession(lessonKey(l.id)) : null
               return (
                 <li key={l.id}>
                   <button
@@ -71,7 +84,11 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
                     </span>
                     <span className="node-text">
                       <strong>{l.title}</strong>
-                      <span className="small">{done ? `Best ${progress.lessonsDone[l.id]}%` : firstSentence(l.blurb)}</span>
+                      {saved ? (
+                        <span className="small in-progress">In progress · {positionText(saved)}</span>
+                      ) : (
+                        <span className="small">{done ? `Best ${progress.lessonsDone[l.id]}%` : firstSentence(l.blurb)}</span>
+                      )}
                     </span>
                     {!open_ && (
                       <span className="node-lock" title="Locked: tap to skip ahead">
@@ -91,6 +108,29 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
         </h2>
         <p className="small">Continue in the <a href="#practice">Practice</a> tab: spaced review of {VOCAB.length} words, {PHRASES.length} quoted phrases and {NAMES.length} names, starting with Heidegger's core terms.</p>
       </section>
+      {resumeAsk && (
+        <Confirm
+          title="Pick up where you left off?"
+          confirm="Resume"
+          cancel="Start over"
+          onDismiss={() => setResumeAsk(null)}
+          onCancel={() => {
+            const { lesson } = resumeAsk
+            setResumeAsk(null)
+            clearSession(lessonKey(lesson.id))
+            start(lesson, null)
+          }}
+          onConfirm={() => {
+            const { lesson, saved } = resumeAsk
+            setResumeAsk(null)
+            start(lesson, saved)
+          }}
+        >
+          <p>
+            You stopped at step {positionText(resumeAsk.saved)} of <strong>{resumeAsk.lesson.title}</strong>.
+          </p>
+        </Confirm>
+      )}
       {asking && (
         <Confirm
           icon={<LockIcon open size={26} />}

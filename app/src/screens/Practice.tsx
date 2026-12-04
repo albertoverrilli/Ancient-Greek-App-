@@ -3,6 +3,7 @@ import { Session, type Step } from '../components/Session'
 import type { Tag } from '../data/vocab'
 import { reviewCard, useProgress } from '../lib/progress'
 import { eligibleWords, pickReviewWords, reviewSteps, type QuizMode, type ReviewOptions } from '../lib/steps'
+import { clearSession, loadSession, positionText, REVIEW_KEY, type SavedSession } from '../lib/savedSessions'
 
 const TAGS: { tag: Tag; label: string }[] = [
   { tag: 'heidegger', label: 'Heidegger' },
@@ -31,6 +32,7 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
   const progress = useProgress()
   const [opts, setOpts] = useState<ReviewOptions>(() => ({ ...defaults, ...JSON.parse(localStorage.getItem(OPTS_KEY) ?? '{}') }))
   const [steps, setSteps] = useState<Step[] | null>(null)
+  const [resume, setResume] = useState<SavedSession | null>(null)
   const update = (o: Partial<ReviewOptions>) => {
     const next = { ...opts, ...o }
     setOpts(next)
@@ -52,7 +54,15 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
   const start = () => {
     const { due, fresh } = pickReviewWords(opts)
     if (due.length + fresh.length === 0) return
+    clearSession(REVIEW_KEY)
+    setResume(null)
     setSteps(reviewSteps(opts, due, fresh))
+    onImmersive(true)
+  }
+  const saved = steps ? null : loadSession(REVIEW_KEY)
+  const resumeSaved = () => {
+    setResume(saved)
+    setSteps([])
     onImmersive(true)
   }
   const close = () => {
@@ -64,6 +74,8 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
     return (
       <Session
         steps={steps}
+        saveKey={REVIEW_KEY}
+        resume={resume}
         onExit={close}
         onFinish={(results) => {
           // a word passes if every graded step for it was right first time
@@ -97,9 +109,22 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
           <span>strong</span>
         </div>
       </div>
-      <button className="primary big" onClick={start} disabled={nothing}>
-        {counts.due > 0 ? `Review ${Math.min(counts.due, 10)} words` : nothing ? 'All caught up' : 'Learn new words'}
-      </button>
+      {saved ? (
+        <>
+          <button className="primary big resume" onClick={resumeSaved}>
+            Resume your review · {positionText(saved)}
+          </button>
+          {!nothing && (
+            <button className="link fresh" onClick={start}>
+              Start a new session instead
+            </button>
+          )}
+        </>
+      ) : (
+        <button className="primary big" onClick={start} disabled={nothing}>
+          {counts.due > 0 ? `Review ${Math.min(counts.due, 10)} words` : nothing ? 'All caught up' : 'Learn new words'}
+        </button>
+      )}
 
       <fieldset>
         <legend>Which vocabulary</legend>

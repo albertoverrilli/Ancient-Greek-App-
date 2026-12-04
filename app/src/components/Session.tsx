@@ -4,6 +4,7 @@ import type { VocabEntry } from '../data/vocab'
 import { Choices, PlayButton, PronHint, ProgressBar } from './common'
 import { SpeakPanel } from './SpeakPanel'
 import { humanClips, playText, STYLE_LABEL } from '../lib/audio'
+import { clearSession, saveSession, type QueuedStep, type SavedResult, type SavedSession } from '../lib/savedSessions'
 
 export type Step =
   | { kind: 'intro-item'; item: LessonItem }
@@ -22,37 +23,64 @@ export interface StepOutcome {
 
 const isGraded = (s: Step) => s.kind !== 'intro-item' && s.kind !== 'intro-word'
 
-/** Runs a list of steps Duolingo-style: missed questions come back at the end. */
-export function Session({ steps: initial, onExit, onFinish }: { steps: Step[]; onExit: () => void; onFinish: (results: StepOutcome[]) => void }) {
-  const [queue, setQueue] = useState<Step[]>(initial)
-  const [i, setI] = useState(0)
+/**
+ * Runs a list of steps Duolingo-style: missed questions come back at the end.
+ * With a saveKey, the place is saved after every step so it can be resumed later.
+ */
+export function Session({
+  steps: initial,
+  saveKey,
+  resume,
+  onExit,
+  onFinish,
+}: {
+  steps: Step[]
+  saveKey?: string
+  resume?: SavedSession | null
+  onExit: () => void
+  onFinish: (results: StepOutcome[]) => void
+}) {
+  const [queue, setQueue] = useState<QueuedStep[]>(() => resume?.queue ?? initial.map((step, id) => ({ id, step })))
+  const [i, setI] = useState(resume?.i ?? 0)
   const [answered, setAnswered] = useState<boolean | null>(null)
-  const [results, setResults] = useState<StepOutcome[]>([])
-  const resultsRef = useRef<StepOutcome[]>([])
+  const [results, setResults] = useState<SavedResult[]>(resume?.results ?? [])
+  const resultsRef = useRef<SavedResult[]>(results)
   const [done, setDone] = useState(false)
-  const step = queue[i]
+  const current = queue[i]
+  const step = current.step
   const total = queue.length
 
+  // remember the place after every change, so closing the app loses nothing
+  // (a session closed before getting past its first step is not worth resuming)
+  useEffect(() => {
+    if (!saveKey || done) return
+    if (i > 0 || results.length > 0) saveSession(saveKey, { queue, i, results, savedAt: Date.now() })
+    else clearSession(saveKey)
+  }, [saveKey, queue, i, results, done])
+
   const record = (correct: boolean, speakScore?: number) => {
-    const firstTry = !resultsRef.current.some((r) => r.step === step)
+    const firstTry = !resultsRef.current.some((r) => r.id === current.id)
     if (firstTry) {
-      resultsRef.current = [...resultsRef.current, { step, correct, speakScore }]
+      resultsRef.current = [...resultsRef.current, { id: current.id, correct, speakScore }]
       setResults(resultsRef.current)
     }
     // missed multiple-choice questions are asked again at the end
-    if (!correct && step.kind !== 'speak' && firstTry) setQueue((q) => [...q, step])
+    if (!correct && step.kind !== 'speak' && firstTry) setQueue((q) => [...q, current])
   }
 
   const next = () => {
     setAnswered(null)
     if (i + 1 >= queue.length) {
       setDone(true)
-      onFinish(resultsRef.current)
+      if (saveKey) clearSession(saveKey)
+      const byId = new Map(queue.map((q) => [q.id, q.step]))
+      onFinish(resultsRef.current.map((r) => ({ step: byId.get(r.id)!, correct: r.correct, speakScore: r.speakScore })))
     } else setI(i + 1)
   }
 
   if (done) {
-    const graded = results.filter((r) => isGraded(r.step))
+    const stepOf = new Map(queue.map((q) => [q.id, q.step]))
+    const graded = results.filter((r) => isGraded(stepOf.get(r.id)!))
     const right = graded.filter((r) => r.correct).length
     const speaks = results.filter((r) => r.speakScore !== undefined)
     return (
