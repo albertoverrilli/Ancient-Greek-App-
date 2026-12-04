@@ -3,7 +3,7 @@ import { Session, type Step } from '../components/Session'
 import type { Tag } from '../data/vocab'
 import { reviewCard, useProgress } from '../lib/progress'
 import { eligibleWords, pickReviewWords, reviewSteps, type QuizMode, type ReviewOptions } from '../lib/steps'
-import { clearSession, loadSession, positionText, REVIEW_KEY, type SavedSession } from '../lib/savedSessions'
+import { clearSession, loadSession, positionText, REVIEW_KEY, useSessionsVersion, type SavedSession } from '../lib/savedSessions'
 
 const TAGS: { tag: Tag; label: string }[] = [
   { tag: 'heidegger', label: 'Heidegger' },
@@ -30,6 +30,7 @@ const defaults: ReviewOptions = { tags: ['heidegger'], maxTier: 2, newPerSession
 
 export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }) {
   const progress = useProgress()
+  useSessionsVersion() // show a review saved on another device as it arrives
   const [opts, setOpts] = useState<ReviewOptions>(() => ({ ...defaults, ...JSON.parse(localStorage.getItem(OPTS_KEY) ?? '{}') }))
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [resume, setResume] = useState<SavedSession | null>(null)

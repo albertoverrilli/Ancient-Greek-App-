@@ -5,10 +5,11 @@ import { NAMES, PHRASES, VOCAB } from '../data/vocab'
 import { lessonSteps } from '../lib/steps'
 import { finishLesson, unlockLesson, useProgress } from '../lib/progress'
 import { CheckIcon, Confirm, LockIcon } from '../components/Confirm'
-import { clearSession, lessonKey, loadSession, positionText, type SavedSession } from '../lib/savedSessions'
+import { clearSession, lessonKey, loadSession, positionText, useSessionsVersion, type SavedSession } from '../lib/savedSessions'
 
 export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
   const progress = useProgress()
+  useSessionsVersion() // show places saved on other devices as they arrive
   const [active, setActive] = useState<Lesson | null>(null)
   const [steps, setSteps] = useState<ReturnType<typeof lessonSteps>>([])
   const [asking, setAsking] = useState<Lesson | null>(null)

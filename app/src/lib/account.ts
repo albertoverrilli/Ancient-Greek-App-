@@ -1,11 +1,13 @@
 /**
  * Optional account: username + password, so progress follows you between
  * devices. Progress still lives in localStorage first; when signed in, every
- * change is also saved to the server a moment later, and on start-up the two
- * copies are merged.
+ * change is also saved to the server a moment later, and on start-up (or on
+ * coming back to the app) the two copies are merged. Lessons and reviews left
+ * part-way travel along with the progress.
  */
 import { useSyncExternalStore } from 'react'
 import { getProgress, mergeProgress, replaceProgress, resetProgress, subscribeProgress, type Progress } from './progress'
+import { exportSessions, forgetAllSessions, importSessions, subscribeSessions, type SessionSet } from './savedSessions'
 
 /** The website hosts the API; `npm run dev` uses the local stand-in (npm run account-server). */
 export const ACCOUNT_API: string =
@@ -62,12 +64,14 @@ class HttpError extends Error {
 
 async function call<T>(op: string, body: Record<string, unknown> = {}, keepalive = false): Promise<T> {
   let r: Response
+  const json = JSON.stringify({ op, ...body })
   try {
     r = await fetch(ACCOUNT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}) },
-      body: JSON.stringify({ op, ...body }),
-      keepalive,
+      body: json,
+      // keepalive lets a save finish as the page closes, but browsers cap it at 64 KB
+      keepalive: keepalive && json.length < 60_000,
     })
   } catch {
     throw new HttpError(0, 'Could not reach the server. Check your connection.')
@@ -92,7 +96,8 @@ async function push(keepalive = false) {
   dirty = false
   try {
     set({ syncing: true })
-    await call('save', { progress: getProgress() }, keepalive)
+    // saved places ride along inside the progress blob, so the server needs no change
+    await call('save', { progress: { ...getProgress(), savedSessions: exportSessions() } }, keepalive)
     set({ syncing: false, error: null, lastSync: Date.now() })
   } catch (e) {
     dirty = true
@@ -106,8 +111,12 @@ export async function syncNow() {
   if (!state.token) return
   try {
     set({ syncing: true })
-    const { progress } = await call<{ progress: Progress | null }>('load')
-    replaceProgress(progress ? mergeProgress(getProgress(), progress) : getProgress())
+    const { progress } = await call<{ progress: (Progress & { savedSessions?: SessionSet }) | null }>('load')
+    if (progress) {
+      const { savedSessions, ...remote } = progress
+      importSessions(savedSessions)
+      replaceProgress(mergeProgress(getProgress(), remote))
+    }
     await push()
   } catch (e) {
     set({ syncing: false })
@@ -130,6 +139,7 @@ export async function signOut() {
   await call('logout').catch(() => {})
   set({ token: null, username: null, lastSync: 0, error: null })
   resetProgress()
+  forgetAllSessions()
 }
 
 /** Deletes the account and its saved progress. This device keeps its own copy. */
@@ -144,15 +154,19 @@ let started = false
 export function startAccountSync() {
   if (started) return
   started = true
-  subscribeProgress(() => {
+  const schedule = () => {
     if (!state.token) return
     dirty = true
     clearTimeout(timer)
     timer = setTimeout(() => push(), SAVE_DELAY)
-  })
-  // flush before the tab is hidden or closed, and retry after reconnecting
+  }
+  subscribeProgress(schedule)
+  subscribeSessions(schedule)
+  // flush before the tab is hidden or closed; on coming back, fetch what other
+  // devices saved meanwhile (at most once a minute); retry after reconnecting
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && dirty) push(true)
+    else if (document.visibilityState === 'visible' && state.token && !state.syncing && Date.now() - state.lastSync > 60_000) syncNow()
   })
   window.addEventListener('online', () => {
     if (dirty) push()
