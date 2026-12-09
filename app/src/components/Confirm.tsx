@@ -39,7 +39,7 @@ export function Confirm({
         if (e.target === ref.current) onDismiss() // click on the backdrop
       }}
     >
-      <div className="confirm-body">
+      <div className="confirm-body" data-title={title}>
         {icon && <div className="confirm-icon">{icon}</div>}
         <h2>{title}</h2>
         <div className="confirm-text">{children}</div>

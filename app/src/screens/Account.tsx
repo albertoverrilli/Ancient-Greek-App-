@@ -16,7 +16,7 @@ export function Account() {
   const acct = useAccount()
   const p = useProgress()
   return (
-    <div className="account">
+    <div className="account" data-title="Account">
       {acct.token ? <SignedIn /> : <SignInForm />}
       <section>
         <h2>Progress on this device</h2>

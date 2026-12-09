@@ -36,7 +36,18 @@ export default function App() {
     // links such as <a href="#account"> switch tabs
     const onHash = () => setTab(tabFromHash())
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    // F1-F4 switch tabs, like the function-key bar of a text-mode program
+    const onKey = (e: KeyboardEvent) => {
+      const n = /^F([1-4])$/.exec(e.key)
+      if (!n || document.querySelector('.app.immersive')) return
+      e.preventDefault()
+      setTab(TABS[Number(n[1]) - 1].id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [])
   useEffect(() => {
     history.replaceState(null, '', '#' + tab)
@@ -57,6 +68,7 @@ export default function App() {
                   d="M12.4 2.6c.5 3-1.6 4.6-3 6.4-1.3 1.6-2.4 3.2-2.4 5.4A5 5 0 0 0 12 19.5a5 5 0 0 0 5-5.1c0-1.8-.8-3.3-1.7-4.4.1 1.4-.4 2.6-1.4 3.1.3-2.6-.3-6.9-1.5-10.5z"
                 />
               </svg>
+              <span className="tui-only">streak </span>
               <b>{progress.streak}</b>
               <span className="sep" />
               <b>{progress.xp}</b> XP
@@ -87,6 +99,7 @@ export default function App() {
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
               <span className="tab-icon greek">{t.icon}</span>
+              <span className="fkey tui-only">F{TABS.indexOf(t) + 1}</span>
               {t.label}
             </button>
           ))}

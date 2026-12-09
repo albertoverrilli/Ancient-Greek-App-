@@ -29,12 +29,15 @@ const isGraded = (s: Step) => s.kind !== 'intro-item' && s.kind !== 'intro-word'
  */
 export function Session({
   steps: initial,
+  title = 'Lesson',
   saveKey,
   resume,
   onExit,
   onFinish,
 }: {
   steps: Step[]
+  /** shown in the window's top border in the terminal look */
+  title?: string
   saveKey?: string
   resume?: SavedSession | null
   onExit: () => void
@@ -78,13 +81,26 @@ export function Session({
     } else setI(i + 1)
   }
 
+  // Enter continues, as on a text-mode dialog's default button
+  const canContinue = !done && (!isGraded(step) || answered !== null) && step.kind !== 'speak'
+  useEffect(() => {
+    if (!canContinue) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || (e.target as HTMLElement)?.closest?.('button, input, textarea, select, dialog')) return
+      e.preventDefault()
+      next()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   if (done) {
     const stepOf = new Map(queue.map((q) => [q.id, q.step]))
     const graded = results.filter((r) => isGraded(stepOf.get(r.id)!))
     const right = graded.filter((r) => r.correct).length
     const speaks = results.filter((r) => r.speakScore !== undefined)
     return (
-      <div className="session done">
+      <div className="session done" data-title="Session complete">
         <h2>Session complete</h2>
         <p className="big-stat">
           {right}/{graded.length} right on the first try
@@ -100,7 +116,7 @@ export function Session({
   }
 
   return (
-    <div className="session">
+    <div className="session" data-title={title}>
       <div className="session-top">
         <button className="close" onClick={onExit} aria-label="Exit">
           ✕
@@ -120,7 +136,7 @@ export function Session({
           }}
         />
       </div>
-      {(!isGraded(step) || answered !== null) && step.kind !== 'speak' && (
+      {canContinue && (
         <div className={`footer ${answered === null ? '' : answered ? 'ok' : 'bad'}`}>
           {answered === false && <FeedbackAnswer step={step} />}
           {answered === true && <span className="fb">Correct!</span>}

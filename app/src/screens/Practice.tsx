@@ -75,6 +75,7 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
     return (
       <Session
         steps={steps}
+        title="Review"
         saveKey={REVIEW_KEY}
         resume={resume}
         onExit={close}
@@ -95,7 +96,7 @@ export function Practice({ onImmersive }: { onImmersive: (on: boolean) => void }
 
   const nothing = counts.due === 0 && counts.learned === counts.total
   return (
-    <div className="practice">
+    <div className="practice" data-title="Practice">
       <div className="stats">
         <div>
           <strong>{counts.due}</strong>

@@ -37,6 +37,7 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
     return (
       <Session
         steps={steps}
+        title={active.title}
         saveKey={lessonKey(active.id)}
         resume={resume}
         onExit={close}
@@ -57,7 +58,7 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
   }
 
   return (
-    <div className="learn">
+    <div className="learn" data-title="Lessons">
       {UNITS.map((u, ui) => (
         <section key={u.id} className="unit">
           <h2>

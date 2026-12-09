@@ -43,7 +43,7 @@ export function Words() {
 
   if (open)
     return (
-      <div className="detail">
+      <div className="detail" data-title={open.g}>
         <button className="back" onClick={() => setOpen(null)}>
           ← All words
         </button>
@@ -54,7 +54,7 @@ export function Words() {
     )
 
   return (
-    <div className="words">
+    <div className="words" data-title="Glossary">
       <div className="seg">
         {(['words', 'phrases', 'names'] as Tab[]).map((t) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
