@@ -47,9 +47,9 @@ export function Words() {
         <button className="back" onClick={() => setOpen(null)}>
           ← All words
         </button>
-        <IntroWord word={open} />
-        <p className="small tags">{open.tags.join(' · ')}</p>
         <SpeakPanel text={open.g} />
+        <IntroWord word={open} bare />
+        <p className="small tags">{open.tags.join(' · ')}</p>
       </div>
     )
 
