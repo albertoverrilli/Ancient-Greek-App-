@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LessonItem } from '../data/lessons'
 import type { VocabEntry } from '../data/vocab'
-import { Choices, PlayButton, PronHint, ProgressBar, Schema, Sources } from './common'
+import { Choices, PlayButton, PronHint, ProgressBar, Sources } from './common'
 import { SpeakPanel } from './SpeakPanel'
 import { humanClips, playText, STYLE_LABEL } from '../lib/audio'
 import { clearSession, saveSession, type QueuedStep, type SavedResult, type SavedSession } from '../lib/savedSessions'
@@ -101,8 +101,7 @@ export function Session({
     const speaks = results.filter((r) => r.speakScore !== undefined)
     return (
       <div className="session done" data-title="Session complete">
-        <p className="label">Session complete</p>
-        <h2>{title}</h2>
+        <h2>Session complete</h2>
         <p className="big-stat">
           {right}/{graded.length} right on the first try
         </p>
@@ -122,12 +121,8 @@ export function Session({
         <button className="close" onClick={onExit} aria-label="Exit">
           ✕
         </button>
-        <span className="running">{title}</span>
-        <span className="count">
-          {Math.min(i + 1, total)} / {total}
-        </span>
+        <ProgressBar value={i / total} />
       </div>
-      <ProgressBar value={i / total} />
       <div className="step" key={i}>
         <StepView
           step={step}
@@ -144,7 +139,7 @@ export function Session({
       {canContinue && (
         <div className={`footer ${answered === null ? '' : answered ? 'ok' : 'bad'}`}>
           {answered === false && <FeedbackAnswer step={step} />}
-          {answered === true && <span className="fb">Correct.</span>}
+          {answered === true && <span className="fb">Correct!</span>}
           <button className="primary" onClick={next}>
             Continue
           </button>
@@ -158,7 +153,7 @@ function FeedbackAnswer({ step }: { step: Step }) {
   if (!('answer' in step)) return null
   return (
     <span className="fb">
-      Answer: <strong className={step.kind === 'listen-pick' || step.kind === 'meaning-rev' ? 'greek' : ''}>{step.answer}</strong>
+      Answer: <strong className={step.kind === 'meaning' ? '' : 'greek'}>{step.answer}</strong>
     </span>
   )
 }
@@ -253,26 +248,16 @@ function IntroItem({ item }: { item: LessonItem }) {
   )
 }
 
-/** A word's figure, audio and meaning. `bare` leaves out the figure and play keys (shown by a speaking panel instead). */
-export function IntroWord({ word, bare = false }: { word: VocabEntry; bare?: boolean }) {
+export function IntroWord({ word }: { word: VocabEntry }) {
   const clips = humanClips(word.g)
-  const [pron, setPron] = useState(false)
   return (
     <div className="intro">
-      {!bare && (
-        <>
-          <Schema text={word.g} pron={pron} />
-          <div className="row">
-            <PlayButton text={word.g} big label="Listen" />
-            <PlayButton text={word.g} slow label="Slow" />
-            {!pron && (
-              <button className="reveal" onClick={() => setPron(true)}>
-                Spelling &amp; pronunciation
-              </button>
-            )}
-          </div>
-        </>
-      )}
+      <div className="intro-big greek">{word.g}</div>
+      <PronHint text={word.g} gloss={false} />
+      <div className="row center">
+        <PlayButton text={word.g} big label="Listen" />
+        <PlayButton text={word.g} slow label="Slow" />
+      </div>
       {clips.map((c) => (
         <div key={c.file} className="human-clip">
           <PlayButton url={c.file} label="Human speaker" /> <span className="small">{STYLE_LABEL[c.style] ?? c.style}</span>

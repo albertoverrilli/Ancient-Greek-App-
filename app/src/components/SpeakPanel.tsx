@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { enableSpeech, scorePronunciation, shouldAutoLoad, speechCrashedLastTime, useAsrStatus } from '../lib/asr'
+import { pronounce } from '../lib/erasmian'
 import { Recorder, type Recording } from '../lib/recorder'
 import type { WordScore } from '../lib/scoring'
 import { MODEL } from '../lib/modelConfig'
 import { playUrl } from '../lib/audio'
-import { PlayButton, Schema, type Verdict } from './common'
+import { PlayButton, PronHint } from './common'
 
 type Phase = 'idle' | 'recording' | 'scoring' | 'scored' | 'selfcheck'
 
@@ -24,7 +25,6 @@ function SpeakPanelInner({ text, onResult }: { text: string; onResult?: (passed:
   const [rec, setRec] = useState<Recording | null>(null)
   const [score, setScore] = useState<WordScore | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [showHint, setShowHint] = useState(false)
   const recorder = useRef(new Recorder())
   const reported = useRef(false)
 
@@ -76,20 +76,12 @@ function SpeakPanelInner({ text, onResult }: { text: string; onResult?: (passed:
 
   return (
     <div className="speak">
-      <Schema
-        text={text}
-        pron={showHint || phase === 'scored'}
-        verdicts={score && phase === 'scored' ? score.units.map((u) => u.verdict as Verdict) : undefined}
-      />
+      <div className="speak-word greek">{text}</div>
       <div className="speak-tools">
         <PlayButton text={text} label="Hear it" />
         <PlayButton text={text} label="Slow" slow />
-        {phase !== 'scored' && (
-          <button className="reveal" onClick={() => setShowHint((s) => !s)}>
-            {showHint ? 'Hide spelling & pronunciation' : 'Spelling & pronunciation'}
-          </button>
-        )}
       </div>
+      <PronHint text={text} />
 
       {phase === 'recording' ? (
         <button className="mic recording" onClick={stop} aria-label="Stop recording">
@@ -99,18 +91,20 @@ function SpeakPanelInner({ text, onResult }: { text: string; onResult?: (passed:
         <div className="mic busy">{asr.state === 'loading' ? 'Loading speech model…' : 'Listening…'}</div>
       ) : (
         <button className="mic" onClick={start} aria-label="Record">
-          <span className="dot" />
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden>
+            <path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2z" />
+          </svg>
           {phase === 'idle' ? 'Tap and say it' : 'Try again'}
         </button>
       )}
       {err && <p className="error">{err}</p>}
 
-      {score && phase === 'scored' && <ScoreView score={score} />}
+      {score && phase === 'scored' && <ScoreView text={text} score={score} />}
 
       {rec && (phase === 'scored' || phase === 'selfcheck') && (
         <div className="compare">
           <button className="secondary" onClick={() => playUrl(rec.url)}>
-            Your recording
+            ▶ Your recording
           </button>
           <PlayButton text={text} label="Reference" />
         </div>
@@ -179,16 +173,31 @@ export function ModelProgress() {
   )
 }
 
-function ScoreView({ score }: { score: WordScore }) {
+const VERDICT_TEXT = { good: 'good', close: 'close', off: 'needs work' }
+
+function ScoreView({ text, score }: { text: string; score: WordScore }) {
+  const p = pronounce(text)
+  // walk the units in order, grouping by word
+  const offsets = p.words.map((w) => w.syllables.reduce((n, s) => n + s.units.length, 0))
+  const words = p.words.map((w, wi) => {
+    const start = offsets.slice(0, wi).reduce((a, b) => a + b, 0)
+    return w.syllables.flatMap((s) => s.units).map((u, i) => ({ u, s: score.units[start + i] }))
+  })
   const weak = score.units.filter((u) => u.verdict !== 'good')
   const pct = Math.round(score.score)
   return (
     <div className="score">
-      <div className="score-line">
-        <span className={`score-num ${pct >= 75 ? 'good' : pct >= 60 ? 'close' : 'off'}`}>{pct}</span>
-        <span className="score-legend">
-          <span className="key good">good</span> <span className="key close">close</span> <span className="key off">needs work</span>
-        </span>
+      <div className={`score-num ${pct >= 75 ? 'good' : pct >= 60 ? 'close' : 'off'}`}>{pct}</div>
+      <div className="score-word greek">
+        {words.map((w, wi) => (
+          <span key={wi} className="sw">
+            {w.map(({ u, s }, i) => (
+              <span key={i} className={`su ${s?.verdict ?? ''}`} title={`/${u.ipa}/ ${s ? VERDICT_TEXT[s.verdict] : ''}`}>
+                {u.greek || (u.ipa === 'h' ? '‘' : '')}
+              </span>
+            ))}
+          </span>
+        ))}
       </div>
       {weak.length > 0 ? (
         <ul className="tips">

@@ -34,6 +34,19 @@ export function PronHint({ text, show = true, gloss = true }: { text: string; sh
   const senses = gloss ? glossesFor(text) : []
   return (
     <div className="pron">
+      {open ? (
+        <>
+          <span className="translit" title="Latin-alphabet spelling">
+            {transliterate(text)}
+          </span>
+          <span className="respell">{p.respell}</span>
+          <span className="ipa">/{p.ipa}/</span>
+        </>
+      ) : (
+        <button className="reveal" onClick={() => setOpen(true)} aria-label={`Show how ${text} is spelt and pronounced`}>
+          Spelling &amp; pronunciation
+        </button>
+      )}
       {senses.length > 0 && (
         <span className="senses">
           {senses.map((s) => (
@@ -42,19 +55,6 @@ export function PronHint({ text, show = true, gloss = true }: { text: string; sh
             </span>
           ))}
         </span>
-      )}
-      {open ? (
-        <span className="pron-open">
-          <span className="translit" title="Latin-alphabet spelling">
-            {transliterate(text)}
-          </span>
-          <span className="respell">{p.respell}</span>
-          <span className="ipa">/{p.ipa}/</span>
-        </span>
-      ) : (
-        <button className="reveal" onClick={() => setOpen(true)} aria-label={`Show how ${text} is spelt and pronounced`}>
-          Spelling &amp; pronunciation
-        </button>
       )}
     </div>
   )
@@ -91,79 +91,6 @@ export function Sources({ text }: { text: string }) {
       {row('Ancient', src.ancient, '')}
       {row('Taken up by', src.later, 'No later philosopher builds on the Greek word itself.')}
     </div>
-  )
-}
-
-export type Verdict = 'good' | 'close' | 'off'
-const VERDICT_WORD: Record<Verdict, string> = { good: 'good', close: 'close', off: 'needs work' }
-
-/**
- * The word as a structuralist figure: the word on a rule, a line dropping to
- * each syllable (stressed one marked), and a bracket under each syllable
- * fanning out to its sounds in IPA. Pass `verdicts` (one per sound, in order)
- * to mark each sound after it has been scored. With `full={false}` only the
- * word and its syllables are drawn.
- */
-export function Schema({
-  text,
-  verdicts,
-  full = true,
-  pron = true,
-  play,
-}: {
-  text: string
-  verdicts?: (Verdict | undefined)[]
-  full?: boolean
-  /** false: draw only the word and its syllables in Greek, with no spelling or sounds */
-  pron?: boolean
-  play?: ReactNode
-}) {
-  const p = pronounce(text)
-  // index of each syllable's first sound in the flat list the verdicts follow
-  const starts: number[][] = []
-  let at = 0
-  for (const w of p.words) {
-    starts.push(w.syllables.map((syl) => (at += syl.units.length) - syl.units.length))
-  }
-  return (
-    <figure className={`schema ${verdicts ? 'scored' : ''} ${pron ? '' : 'no-pron'}`}>
-      <div className="schema-head">
-        <span className="schema-word greek" lang="grc">
-          {text}
-        </span>
-        {play}
-      </div>
-      <div className="schema-tree" aria-label={pron ? `Pronounced ${p.respell}, /${p.ipa}/` : undefined}>
-        {p.words.map((w, wi) => (
-          <div key={wi} className="schema-w" aria-hidden="true">
-            {w.syllables.map((syl, si) => (
-              <div key={si} className={`syl ${syl.stressed && w.syllables.length > 1 ? 'stressed' : ''}`}>
-                <span className="syl-g greek">{syl.units.map((u) => u.greek).join('') || '‘'}</span>
-                {pron && <span className="syl-r">{syl.respell}</span>}
-                {pron && full && (
-                  <span className="syl-units">
-                    {syl.units.map((u, ui) => {
-                      const v = verdicts?.[starts[wi][si] + ui]
-                      return (
-                        <span key={ui} className={`u ${v ?? ''}`} title={v ? `/${u.ipa}/ ${VERDICT_WORD[v]}` : `/${u.ipa}/`}>
-                          <span className="u-g greek">{u.greek || (u.ipa === 'h' ? '‘' : '·')}</span>
-                          <span className="u-i ipa">{u.ipa}</span>
-                        </span>
-                      )
-                    })}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-      {pron && (
-        <figcaption>
-          <span className="translit">{transliterate(text)}</span> <span className="ipa">/{p.ipa}/</span>
-        </figcaption>
-      )}
-    </figure>
   )
 }
 

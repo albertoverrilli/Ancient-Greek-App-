@@ -1,8 +1,8 @@
 /**
- * Appearance: one style, dark by default, with an optional light ("paper")
- * scheme or one that follows the system. Applied as data-scheme on <html>,
- * which the CSS keys off. index.html applies the saved choice before the
- * first paint so the page never flashes the wrong scheme.
+ * Appearance: black and white, dark by default, with a light scheme or one
+ * that follows the system. Applied as data-scheme on <html>, which the CSS
+ * keys off. index.html applies the saved choice before the first paint so the
+ * page never flashes the wrong scheme.
  */
 import { useSyncExternalStore } from 'react'
 
@@ -11,7 +11,7 @@ export interface Theme {
   scheme: Scheme
 }
 
-// v3: the single "Modern Thought" style; earlier keys held a style choice that no longer exists
+// v3: one style (black and white); earlier keys also held a style that no longer exists
 const KEY = 'grc.theme.v3'
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 const listeners = new Set<() => void>()
@@ -28,7 +28,7 @@ function read(): Theme {
 }
 
 /** Toolbar colour for the browser / Android status bar: the page background. */
-const BAR = { light: '#f4f4f4', dark: '#000000' }
+const BAR = { light: '#ffffff', dark: '#000000' }
 
 function apply() {
   const dark = theme.scheme === 'dark' || (theme.scheme === 'auto' && media.matches)

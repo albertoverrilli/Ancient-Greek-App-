@@ -57,35 +57,32 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
     return !prev || prev.id in progress.lessonsDone || l.id in progress.lessonsDone || progress.skipped.includes(l.id)
   }
 
-  // the first open lesson not yet done is "where you are"
-  const current = flat.find((l) => unlocked(l) && !(l.id in progress.lessonsDone))
-
   return (
-    <div className="learn">
+    <div className="learn" data-title="Lessons">
       {UNITS.map((u, ui) => (
         <section key={u.id} className="unit">
           <h2>
-            <span className="unit-num">Unit {ROMAN[ui]}</span>
-            <span className="unit-title">{u.title}</span>
+            <span className="unit-num">Unit {ROMAN[ui]}</span> {u.title}
           </h2>
           <ol className="path">
-            {u.lessons.map((l, li) => {
+            {u.lessons.map((l) => {
               const done = l.id in progress.lessonsDone
               const open_ = unlocked(l)
               const saved = open_ ? loadSession(lessonKey(l.id)) : null
               return (
                 <li key={l.id}>
                   <button
-                    className={`node ${done ? 'done' : ''} ${open_ ? '' : 'locked'} ${l === current ? 'current' : ''}`}
-                    aria-current={l === current ? 'step' : undefined}
+                    className={`node ${done ? 'done' : ''} ${open_ ? '' : 'locked'}`}
                     onClick={() => (open_ ? open(l) : setAsking(l))}
                     aria-label={open_ ? undefined : `${l.title} (locked)`}
                   >
-                    <span className="node-num">
-                      {ui + 1}.{li + 1}
-                    </span>
-                    <span className="node-glyph greek" lang="grc">
-                      {l.items[0]?.show.split(' ')[0]}
+                    <span className="node-badge greek">
+                      <span className="node-glyph">{l.items[0]?.show.split(' ')[0]}</span>
+                      {done && (
+                        <span className="node-mark done-mark">
+                          <CheckIcon size={13} />
+                        </span>
+                      )}
                     </span>
                     <span className="node-text">
                       <strong>{l.title}</strong>
@@ -97,12 +94,7 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
                     </span>
                     {!open_ && (
                       <span className="node-lock" title="Locked: tap to skip ahead">
-                        <LockIcon size={15} />
-                      </span>
-                    )}
-                    {done && (
-                      <span className="node-mark" aria-label="done">
-                        <CheckIcon size={15} />
+                        <LockIcon />
                       </span>
                     )}
                   </button>
@@ -114,8 +106,7 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
       ))}
       <section className="unit">
         <h2>
-          <span className="unit-num">Unit {ROMAN[UNITS.length]}</span>
-          <span className="unit-title">Philosophical vocabulary</span>
+          <span className="unit-num">Unit {ROMAN[UNITS.length]}</span> Philosophical vocabulary
         </h2>
         <p className="small">Continue in the <a href="#practice">Practice</a> tab: spaced review of {VOCAB.length} words, {PHRASES.length} quoted phrases and {NAMES.length} names, starting with Heidegger's core terms.</p>
       </section>
@@ -144,7 +135,8 @@ export function Learn({ onImmersive }: { onImmersive: (on: boolean) => void }) {
       )}
       {asking && (
         <Confirm
-                    title="Skip ahead?"
+          icon={<LockIcon open size={26} />}
+          title="Skip ahead?"
           confirm="Unlock and start"
           onCancel={() => setAsking(null)}
           onConfirm={() => {
