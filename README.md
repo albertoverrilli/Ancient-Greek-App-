@@ -43,11 +43,19 @@ machine has them in `C:\Users\alber\Android` (`jdk-21`, `Sdk`). Then:
 powershell -ExecutionPolicy Bypass -File app\scripts\build-android.ps1
 ```
 
-That builds the web app, syncs it into `app/android`, runs Gradle, and copies
+On Linux, with the JDK and SDK in `~/Android` (`jdk-21`, `Sdk`):
+
+```bash
+bash app/scripts/build-android.sh
+```
+
+Either script builds the web app, syncs it into `app/android`, runs Gradle, and copies
 the APK to `android-build/Phoni-<version>.apk`. It is debug-signed: fine for
 installing on your own phone (allow "install unknown apps"), but the Play
 Store needs a release build signed with your own key. Updates install over the
 old version as long as they are built on the same machine (same debug key).
+Since 1.5 (2026-12-10) the APK is built on Linux with a new debug key, so 1.4
+and earlier must be uninstalled before installing 1.5.
 
 **Publishing a new APK.** Phones download it from
 https://www.albertoverrilli.com/phoni.apk, a redirect on the website to
